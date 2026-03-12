@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ett litet pussel för dig</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Cinzel:wght@300;400&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%;height:100%;overflow:hidden;background:#060b1a;touch-action:none;user-select:none; }
+  canvas { position:fixed;inset:0; }
+  #ui { position:fixed;top:0;left:0;right:0;z-index:10;padding:22px 26px;display:flex;justify-content:space-between;align-items:center; }
+  #title { font-family:'Cinzel',serif;font-weight:300;font-size:12px;letter-spacing:4px;color:rgba(180,200,240,0.32);text-transform:uppercase; }
+  #progress { font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:rgba(240,185,80,0.55);min-width:60px;text-align:right; }
+  #instr { position:fixed;bottom:38px;left:0;right:0;text-align:center;font-family:'Cormorant Garamond',serif;font-size:15px;font-style:italic;letter-spacing:1px;color:rgba(180,200,240,0.38);pointer-events:none;z-index:10;transition:opacity 1.5s; }
+  #win { position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 2.5s;pointer-events:none; }
+  #win.show { opacity:1;pointer-events:all; }
+  #win-bg { position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,rgba(8,4,24,0.97) 0%,rgba(4,7,18,0.99) 100%); }
+  #win-content { position:relative;text-align:center;padding:48px 32px; }
+  .wl1 { font-family:'Cinzel',serif;font-weight:300;font-size:11px;letter-spacing:6px;color:rgba(240,185,80,0.62);text-transform:uppercase;margin-bottom:34px;opacity:0;animation:fadeUp 1s 0.4s forwards; }
+  .wl2 { font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(23px,6.5vw,33px);line-height:1.7;color:#e8dcc8;font-style:italic;opacity:0;animation:fadeUp 1s 1.1s forwards; }
+  .wh { display:block;font-size:34px;margin-top:28px;opacity:0;animation:fadeUp 1s 2.1s forwards,beat 1.9s 3s infinite; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes beat { 0%,100%{transform:scale(1)}50%{transform:scale(1.13)} }
+  #sparkles { position:absolute;inset:0;pointer-events:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui"><div id="title">Rotera speglarna</div><div id="progress"></div></div>
+<div id="instr">Dra runt en spegel för att rotera den</div>
+<div id="win">
+  <div id="win-bg"></div>
+  <canvas id="sparkles"></canvas>
+  <div id="win-content">
+    <div class="wl1">För dig, ikväll ✦</div>
+    <div class="wl2">Jag saknar dig kära du,<br>god natt och sov gott!</div>
+    <span class="wh">❤️</span>
+  </div>
+</div>
+<script>
+const C = document.getElementById('c');
+const X = C.getContext('2d');
+let W, H;
+
+// ─── SOLUTION (verified in Python: all 5 checkpoints hit) ─────────────────────
+// Base canvas: 390 × 844. ONE uniform scale factor = min(W,H) / 844
+// so angles are NEVER distorted.
+const BASE = 844;          // reference dimension
+const PI   = Math.PI;
+const SNAP = PI / 12;      // 15° steps
+
+// Exact solution angles (degrees → radians, multiples of 15°)
+const SOL = [165*PI/180, 30*PI/180, 135*PI/180];
+
+// Base coordinates (for BASE=844, width=390)
+const SRC_BASE  = {x:22,  y:410};
+const MIR_BASE  = [{x:110,y:410},{x:279,y:312},{x:279,y:480}];
+const MIR_LEN   = 70;   // base pixels
+const CP_BASE   = [[155,385],[205,358],[255,333],[279,405],[195,480]];
+const HIT_RADIUS_BASE = 22;
+
+// Runtime (scaled)
+let SC;          // scale factor = min(W,H)/BASE
+let OX, OY;     // canvas offset so layout is centered
+let src, mirrors, checkpoints;
+let activeMirror=null, dragBase=null, angBase=null;
+let solved=false, hintAlpha=0, instrAlpha=1, gameStart=0;
+let bgStars=[], particles=[];
+
+function b2s(x,y) {
+  // base → screen: uniform scale, then offset to center
+  return { x: OX + x*SC, y: OY + y*SC };
+}
+
+function initGame() {
+  solved=false; hintAlpha=0; instrAlpha=1; gameStart=Date.now();
+
+  // Uniform scale keeps all angles intact
+  SC = Math.min(W, H) / BASE;
+  // Center the 390×844 layout on screen
+  OX = (W - 390*SC) / 2;
+  OY = (H - BASE*SC) / 2;
+
+  const sp = b2s(SRC_BASE.x, SRC_BASE.y);
+  src = { x:sp.x, y:sp.y, dx:1, dy:0 };
+
+  mirrors = MIR_BASE.map((m, i) => {
+    const p = b2s(m.x, m.y);
+    return { x:p.x, y:p.y, ang:SOL[i], sol:SOL[i], len:MIR_LEN*SC };
+  });
+
+  checkpoints = CP_BASE.map(([bx,by]) => {
+    const p = b2s(bx, by);
+    return { x:p.x, y:p.y, hit:false };
+  });
+
+  // Randomise: 2–5 snaps away from solution
+  mirrors.forEach(m => {
+    const steps = (Math.floor(Math.random()*4)+2) * (Math.random()<0.5?1:-1);
+    m.ang = snap(m.sol + steps*SNAP);
+  });
+}
+
+function snap(a) { return Math.round(a/SNAP)*SNAP; }
+
+// ─── GEOMETRY ─────────────────────────────────────────────────────────────────
+function reflect(dx,dy,ang) {
+  const nx=-Math.sin(ang), ny=Math.cos(ang), dot=dx*nx+dy*ny;
+  return [dx-2*dot*nx, dy-2*dot*ny];
+}
+
+function raySegT(ox,oy,dx,dy,ax,ay,bx,by) {
+  const sdx=bx-ax, sdy=by-ay, den=dx*sdy-dy*sdx;
+  if (Math.abs(den)<1e-9) return null;
+  const t=((ax-ox)*sdy-(ay-oy)*sdx)/den;
+  const u=((ax-ox)*dy-(ay-oy)*dx)/den;
+  return (t>1e-4 && u>=-1e-4 && u<=1+1e-4) ? t : null;
+}
+
+function mirrorPts(m) {
+  const h=m.len/2, c=Math.cos(m.ang), s=Math.sin(m.ang);
+  return [m.x-c*h, m.y-s*h, m.x+c*h, m.y+s*h];
+}
+
+function ptSegDist(px,py,x1,y1,x2,y2) {
+  const dx=x2-x1, dy=y2-y1, l2=dx*dx+dy*dy;
+  if (l2<1e-9) return Math.hypot(px-x1,py-y1);
+  const t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/l2));
+  return Math.hypot(px-(x1+t*dx), py-(y1+t*dy));
+}
+
+// ─── BEAM CAST ────────────────────────────────────────────────────────────────
+function castBeam() {
+  checkpoints.forEach(cp=>cp.hit=false);
+  let ox=src.x, oy=src.y, dx=src.dx, dy=src.dy;
+  const segs=[{x:ox,y:oy}];
+  const HR = HIT_RADIUS_BASE * SC;
+
+  for (let b=0;b<8;b++) {
+    let bestT=Infinity, bestM=-1;
+    mirrors.forEach((m,i)=>{
+      const [ax,ay,bx2,by2]=mirrorPts(m);
+      const t=raySegT(ox,oy,dx,dy,ax,ay,bx2,by2);
+      if (t!==null && t<bestT){bestT=t;bestM=i;}
+    });
+
+    let bT=Infinity;
+    if (dx>1e-9) bT=Math.min(bT,(W+50-ox)/dx);
+    if (dx<-1e-9) bT=Math.min(bT,(-50-ox)/dx);
+    if (dy>1e-9) bT=Math.min(bT,(H+50-oy)/dy);
+    if (dy<-1e-9) bT=Math.min(bT,(-50-oy)/dy);
+
+    const endT=Math.min(bestT,bT);
+    const ex=ox+dx*endT, ey=oy+dy*endT;
+
+    checkpoints.forEach(cp=>{
+      if (!cp.hit && ptSegDist(cp.x,cp.y,ox,oy,ex,ey)<HR) cp.hit=true;
+    });
+
+    segs.push({x:ex,y:ey});
+    if (bestM<0||endT>=bT) break;
+    ox=ex; oy=ey;
+    [dx,dy]=reflect(dx,dy,mirrors[bestM].ang);
+  }
+  return segs;
+}
+
+// ─── DRAW ─────────────────────────────────────────────────────────────────────
+function initBg(){
+  bgStars=[];
+  for(let i=0;i<140;i++) bgStars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1+0.15,ph:Math.random()*PI*2,sp:Math.random()*0.006+0.002});
+}
+
+function drawBg(t){
+  X.fillStyle='#060b1a'; X.fillRect(0,0,W,H);
+  bgStars.forEach(s=>{
+    X.beginPath();X.arc(s.x,s.y,s.r,0,PI*2);
+    X.fillStyle=`rgba(190,212,255,${0.18+0.45*Math.sin(t*s.sp+s.ph)})`;X.fill();
+  });
+}
+
+function drawBeam(segs,t){
+  if(segs.length<2)return;
+  const p=0.87+0.13*Math.sin(t*3.3);
+  X.save();X.lineCap='round';X.lineJoin='round';
+  const path=()=>{X.beginPath();segs.forEach((s,i)=>i?X.lineTo(s.x,s.y):X.moveTo(s.x,s.y));};
+  path();X.strokeStyle='rgba(255,155,35,0.07)';X.lineWidth=32;X.stroke();
+  path();X.strokeStyle='rgba(255,190,65,0.19)';X.lineWidth=11;X.stroke();
+  path();X.strokeStyle=`rgba(255,222,100,${p})`;X.lineWidth=2.5;
+  X.shadowColor='rgba(255,205,80,0.95)';X.shadowBlur=13;X.stroke();X.shadowBlur=0;
+  X.restore();
+}
+
+function drawMirror(m,isActive,t){
+  const [ax,ay,bx2,by2]=mirrorPts(m);
+  const pulse=isActive?1:0.6+0.18*Math.sin(t*1.7+m.x);
+  X.save();X.lineCap='round';
+  if(isActive){
+    X.beginPath();X.arc(m.x,m.y,44*SC,0,PI*2);
+    X.fillStyle='rgba(135,180,238,0.06)';X.fill();
+    X.strokeStyle='rgba(135,180,238,0.14)';X.lineWidth=1;X.stroke();
+  }
+  X.beginPath();X.moveTo(ax,ay);X.lineTo(bx2,by2);
+  X.strokeStyle=`rgba(128,178,242,${isActive?0.22:0.09})`;X.lineWidth=11;X.stroke();
+  X.beginPath();X.moveTo(ax,ay);X.lineTo(bx2,by2);
+  X.strokeStyle=`rgba(205,228,255,${pulse})`;X.lineWidth=3;
+  X.shadowColor='rgba(150,198,255,0.65)';X.shadowBlur=isActive?18:7;X.stroke();X.shadowBlur=0;
+  X.beginPath();X.arc(m.x,m.y,4.5*SC,0,PI*2);
+  X.fillStyle=isActive?'rgba(222,238,255,0.95)':'rgba(172,208,252,0.65)';X.fill();
+  const r=26*SC, aa=isActive?0.48:0.17;
+  X.beginPath();X.arc(m.x,m.y,r,-PI*0.62,PI*0.62);
+  X.strokeStyle=`rgba(150,195,242,${aa})`;X.lineWidth=1.5;X.stroke();
+  const ea=PI*0.62, tx=m.x+r*Math.cos(ea), ty=m.y+r*Math.sin(ea);
+  X.beginPath();X.moveTo(tx-3.5*SC,ty-5*SC);X.lineTo(tx+2.5*SC,ty);X.lineTo(tx-3.5*SC,ty+5*SC);
+  X.strokeStyle=`rgba(150,195,242,${aa})`;X.lineWidth=1.5;X.stroke();
+  X.restore();
+}
+
+function drawCheckpoint(cp,t){
+  X.save();
+  if(cp.hit){
+    const p=1+0.13*Math.sin(t*4+cp.x);
+    X.translate(cp.x,cp.y);X.scale(p,p);
+    [[22,0.07],[13,0.22],[6,0.93]].forEach(([r,a])=>{
+      X.beginPath();X.arc(0,0,r*SC,0,PI*2);
+      X.fillStyle=`rgba(255,${a<0.5?185:224},${a<0.5?55:105},${a})`;X.fill();
+    });
+    X.beginPath();
+    for(let i=0;i<10;i++){const r=i%2?3.5*SC:7*SC,a=(i/10)*PI*2-PI/2;i?X.lineTo(Math.cos(a)*r,Math.sin(a)*r):X.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+    X.closePath();X.fillStyle='rgba(255,244,168,1)';
+    X.shadowColor='rgba(255,210,80,1)';X.shadowBlur=18;X.fill();X.shadowBlur=0;
+  } else {
+    X.beginPath();X.arc(cp.x,cp.y,4.5*SC,0,PI*2);
+    X.fillStyle=`rgba(172,200,242,${0.07+hintAlpha*0.22})`;X.fill();
+    if(hintAlpha>0){X.beginPath();X.arc(cp.x,cp.y,10*SC,0,PI*2);X.strokeStyle=`rgba(240,132,162,${hintAlpha*0.38})`;X.lineWidth=1;X.stroke();}
+  }
+  X.restore();
+}
+
+function drawSource(t){
+  const{x,y}=src, p=0.5+0.5*Math.sin(t*3);
+  X.save();
+  [3,2,1,0].forEach(g=>{X.beginPath();X.arc(x,y,(6+g*9+p*5)*SC,0,PI*2);X.fillStyle=`rgba(255,182,52,${[0.93,0.15,0.07,0.03][g]})`;X.fill();});
+  X.shadowColor='rgba(255,188,62,0.88)';X.shadowBlur=22;
+  X.beginPath();X.arc(x,y,6*SC,0,PI*2);X.fillStyle='rgba(255,224,122,1)';X.fill();X.shadowBlur=0;X.restore();
+}
+
+function drawHintHeart(){
+  if(hintAlpha<=0)return;
+  // Draw hint heart centered on the actual game area
+  const cx=OX+195*SC, cy=OY+415*SC, hs=70*SC;
+  X.save();X.beginPath();
+  for(let i=0;i<=120;i++){
+    const tt=(i/120)*PI*2;
+    const hx=16*Math.pow(Math.sin(tt),3);
+    const hy=-(13*Math.cos(tt)-5*Math.cos(2*tt)-2*Math.cos(3*tt)-Math.cos(4*tt));
+    const px=cx+hx*(hs/16), py=cy+hy*(hs/16);
+    i?X.lineTo(px,py):X.moveTo(px,py);
+  }
+  X.closePath();X.strokeStyle=`rgba(238,108,150,${hintAlpha*0.16})`;
+  X.lineWidth=1.5;X.setLineDash([5,10]);X.stroke();X.setLineDash([]);X.restore();
+}
+
+// ─── WIN ──────────────────────────────────────────────────────────────────────
+function drawWinHeart(){
+  const cx=OX+195*SC, cy=OY+415*SC, hs=70*SC;
+  for(let g=4;g>=1;g--){
+    X.beginPath();
+    for(let i=0;i<=120;i++){
+      const tt=(i/120)*PI*2;
+      const hx=16*Math.pow(Math.sin(tt),3);
+      const hy=-(13*Math.cos(tt)-5*Math.cos(2*tt)-2*Math.cos(3*tt)-Math.cos(4*tt));
+      i?X.lineTo(cx+hx*(hs/16),cy+hy*(hs/16)):X.moveTo(cx+hx*(hs/16),cy+hy*(hs/16));
+    }
+    X.closePath();
+    X.strokeStyle=['','rgba(255,92,146,0.9)','rgba(255,72,128,0.17)','rgba(255,72,128,0.07)','rgba(255,72,128,0.03)'][g];
+    X.lineWidth=[0,2,9,20,35][g]*SC;
+    X.shadowColor='rgba(255,92,148,0.72)';X.shadowBlur=g===1?24:0;X.stroke();X.shadowBlur=0;
+  }
+}
+
+function spawnParticles(){
+  const cx=OX+195*SC, cy=OY+415*SC;
+  for(let i=0;i<75;i++){
+    const a=Math.random()*PI*2, sp=Math.random()*3+1.5;
+    particles.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.8,life:1,decay:Math.random()*0.012+0.007,r:Math.random()*3.5+1,col:Math.random()<0.5?[255,200,80]:Math.random()<0.5?[255,115,155]:[198,180,255]});
+  }
+}
+
+function animateParticles(){
+  const sc2=document.getElementById('sparkles');
+  sc2.width=W;sc2.height=H;
+  const pc=sc2.getContext('2d');
+  (function frame(){
+    pc.clearRect(0,0,W,H);
+    particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.life-=p.decay;
+      if(p.life>0){pc.beginPath();pc.arc(p.x,p.y,p.r,0,PI*2);pc.fillStyle=`rgba(${p.col.join(',')},${p.life})`;pc.fill();}});
+    particles=particles.filter(p=>p.life>0);
+    if(particles.length>0)requestAnimationFrame(frame);
+  })();
+}
+
+function triggerWin(){
+  solved=true;
+  setTimeout(()=>{drawWinHeart();spawnParticles();animateParticles();
+    setTimeout(()=>document.getElementById('win').classList.add('show'),750);},350);
+}
+
+// ─── INPUT ────────────────────────────────────────────────────────────────────
+function getXY(e){return e.touches?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};}
+
+function nearMirror(px,py){
+  let best=-1,bd=52*SC;
+  mirrors.forEach((m,i)=>{const d=Math.hypot(px-m.x,py-m.y);if(d<bd){bd=d;best=i;}});
+  return best;
+}
+
+function onStart(e){if(solved)return;e.preventDefault();const{x,y}=getXY(e),i=nearMirror(x,y);if(i>=0){activeMirror=i;dragBase=Math.atan2(y-mirrors[i].y,x-mirrors[i].x);angBase=mirrors[i].ang;instrAlpha=0;}}
+function onMove(e){if(activeMirror===null)return;e.preventDefault();const{x,y}=getXY(e),m=mirrors[activeMirror];m.ang=snap(angBase+(Math.atan2(y-m.y,x-m.x)-dragBase));}
+function onEnd(e){if(e)e.preventDefault();activeMirror=null;}
+
+C.addEventListener('touchstart',onStart,{passive:false});
+C.addEventListener('touchmove',onMove,{passive:false});
+C.addEventListener('touchend',onEnd,{passive:false});
+C.addEventListener('mousedown',onStart);
+C.addEventListener('mousemove',onMove);
+C.addEventListener('mouseup',onEnd);
+
+// ─── LOOP ─────────────────────────────────────────────────────────────────────
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(solved)return;
+  const t=ts/1000;
+  drawBg(t);
+  if((Date.now()-gameStart)/1000>55) hintAlpha=Math.min(1,hintAlpha+0.003);
+  drawHintHeart();
+  const segs=castBeam();
+  drawBeam(segs,t);
+  checkpoints.forEach(cp=>drawCheckpoint(cp,t));
+  mirrors.forEach((m,i)=>drawMirror(m,i===activeMirror,t));
+  drawSource(t);
+  document.getElementById('instr').style.opacity=instrAlpha;
+  const n=checkpoints.filter(c=>c.hit).length;
+  document.getElementById('progress').textContent=n>0?`${n} / ${checkpoints.length} ✦`:'';
+  if(n===checkpoints.length) triggerWin();
+}
+
+function resize(){
+  W=C.width=window.innerWidth;
+  H=C.height=window.innerHeight;
+  initBg();initGame();
+}
+
+window.addEventListener('resize',resize);
+resize();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
