@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>En saga till dig</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Raleway:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 16px; }
+
+  body {
+    background: #0d0c0a;
+    color: #e8e4dc;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  #saga-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 6rem;
+  }
+
+  .s-chapter {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: #6a6660;
+    margin-bottom: .4rem;
+  }
+
+  .s-stars {
+    font-size: 13px;
+    letter-spacing: .35em;
+    color: #4a4845;
+    margin-bottom: 1.6rem;
+  }
+
+  .s-text {
+    font-size: 19px;
+    line-height: 1.95;
+    color: #ddd8ce;
+    font-style: italic;
+  }
+
+  .s-text em {
+    font-style: normal;
+    font-weight: 500;
+    color: #f0ebe0;
+  }
+
+  .s-text .him {
+    font-style: normal;
+    color: #9a9088;
+  }
+
+  .s-clabel {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #4a4845;
+    margin: 1.8rem 0 .7rem;
+  }
+
+  .s-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #141210;
+    border: 1px solid #2a2824;
+    border-radius: 10px;
+    padding: .9rem 1.1rem;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #c8c2b8;
+    cursor: pointer;
+    margin-bottom: .55rem;
+    transition: background .2s, border-color .2s, color .2s;
+  }
+
+  .s-btn:hover {
+    background: #1c1a17;
+    border-color: #3e3b36;
+    color: #e0dbd0;
+  }
+
+  .s-lead {
+    font-family: 'Raleway', sans-serif;
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #4a4845;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .s-div {
+    width: 32px;
+    height: 1px;
+    background: #2a2824;
+    margin: 1.6rem 0;
+  }
+
+  .s-ending {
+    border: 1px solid #2a2824;
+    border-radius: 10px;
+    padding: 1.4rem 1.1rem;
+    margin-top: 1.5rem;
+    background: #111009;
+  }
+
+  .s-fromhim {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    letter-spacing: .07em;
+    color: #8a8480;
+    line-height: 1.8;
+    font-style: normal;
+  }
+
+  .s-restart {
+    margin-top: 1.6rem;
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    color: #3a3835;
+    cursor: pointer;
+    padding: 0;
+    transition: color .2s;
+  }
+
+  .s-restart:hover { color: #6a6660; }
+
+  .s-fade {
+    animation: sfade .7s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes sfade {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div id="saga-wrap">
+  <div id="saga-content"></div>
+</div>
+<script>
+(function(){
+  var scenes = {
+    start: {
+      chapter: "kapitel ett — tröskeln",
+      stars: "· · ✦ · ·",
+      text: "Du vaknar i en skog du inte känner igen. Det är natt, men ljust — stjärnorna hänger låga, som om himlen kommit ner för att hålla dig sällskap. Marken är mjuk under fötterna. Det luktar jord och något sött du inte kan sätta ord på.<br><br>I handflatan bär du ett litet föremål. Du vet inte hur det hamnade där, men det <em>känns</em> som om det alltid funnits. Värmen från det sprider sig uppåt i armen och påminner dig om <span class='him'>någon du saknar.</span><br><br>Framför dig delar sig stigen.",
+      choices: [
+        { id: "a", label: "Mot ljuset", text: "Du följer ett svagt sken som glimmar mellan träden — som ett fönster långt bort." },
+        { id: "b", label: "Mot musiken", text: "Något spelar. Tunnt, avlägset — som om vinden lärt sig en melodi." },
+        { id: "c", label: "Stanna", text: "Du sätter dig ner vid roten av ett gammalt träd och lyssnar på tystnaden." }
+      ]
+    },
+    a: {
+      chapter: "kapitel två — ljuset",
+      stars: "✦ · · · ✦",
+      text: "Du följer skenet och stigen sluttar uppåt. Det är svårt att gå men du orkar — det är som om föremålet i handen väger dig ner på rätt sätt, som ett ankare mot marken snarare än mot havet.<br><br>Plötsligt öppnar sig skogen och du ser det: ett gammalt torn, ensamt på en höjd. I det översta fönstret brinner ett ljus. Någon har tänt det.<br><br>Det slår dig att du sett det tornet förut. Inte i verkligheten — i ett minne. En röst, sent en kväll, <span class='him'>som sa att han alltid skulle hålla ett ljus tänt.</span><br><br>Du stannar vid tornets dörr.",
+      choices: [
+        { id: "aa", label: "Gå in", text: "Dörren är olåst. Du trycker ner handtaget." },
+        { id: "ab", label: "Titta uppåt", text: "Du tar ett steg tillbaka och söker fönstret med blicken." }
+      ]
+    },
+    b: {
+      chapter: "kapitel två — melodin",
+      stars: "· ✦ · ✦ ·",
+      text: "Melodin leder dig längs en stig som vindlar som en flod. Träden blir glesare och gläntan öppnar sig mot en sjö — fullkomligt stilla, ett spegelgolv mot natthimlen.<br><br>Vid stranden sitter en kvinna och spelar. Hon ser dig och ler utan att sluta. Musiken bär på något igenkänt.<br><br>Du har hört den förut. Inte den exakta melodin, men känslan i den — <span class='him'>den påminner om ett skratt i telefonen mitt i natten, om en röst som vet precis vad man håller på att säga.</span><br><br>Kvinnan nickar åt dig att komma nära.",
+      choices: [
+        { id: "ba", label: "Sätt dig ner", text: "Du sätter dig i gräset bredvid henne och lyssnar." },
+        { id: "bb", label: "Fråga vem hon är", text: "Du öppnar munnen. Hon svarar innan du hunnit ställa frågan." }
+      ]
+    },
+    c: {
+      chapter: "kapitel två — stillheten",
+      stars: "· · · ✦ ·",
+      text: "Du sitter länge. Skogen andas runt dig. En räv springer förbi utan att se dig. En stjärna rör sig över himlen — för snabbt för att vara en stjärna.<br><br>Ur fickan — du vet inte varför du stoppat handen dit — tar du fram ett vikt papper. Det är ett brev. Handstilen är välbekant och handflatan värmer när du rör vid bokstäverna.<br><br><span class='him'>Du behöver inte läsa det. Du vet redan vad det säger.</span> Men du vecklar ut det ändå, i stjärnornas ljus.<br><br>Det inleds med ditt namn.",
+      choices: [
+        { id: "ca", label: "Läs vidare", text: "Du låter orden ta sin tid." },
+        { id: "cb", label: "Vik ihop det igen", text: "Du sparar det till imorgon. Det räcker att veta att det finns." }
+      ]
+    },
+    aa: {
+      chapter: "kapitel tre — rummet",
+      stars: "✦ · ✦ · ✦",
+      text: "Inuti är det varmt. På ett litet bord brinner ett ljus, och bredvid det ligger saker som inte borde finnas där — <span class='him'>en handskrift du känner igen. En kaffekopp. En bok med ett vikt hörn på sidan du vet är den bästa.</span><br><br>Du förstår att detta rum är byggt för dig. Inte nyligen — länge sedan. Som om någon vetat att du en dag skulle behöva komma hit.<br><br>På väggen hänger en karta. Den visar vägar du ännu inte gått — men också den du tagit hit, markerad med en liten röd prick. <em>Du är här.</em>",
+      choices: [
+        { id: "aaa", label: "Följ en ny väg", text: "Det finns en dörr du inte lagt märke till. Den leder vidare." },
+        { id: "aab", label: "Stanna i rummet", text: "Du blåser inte ut ljuset. Du lägger dig ner och tar in värmen." }
+      ]
+    },
+    ab: {
+      chapter: "kapitel tre — fönstret",
+      stars: "· ✦ ✦ · ·",
+      text: "I fönstret uppe i tornet ser du en skugga röra sig. Sakta. Som om den vetat att du tittar och inte vill skrämma dig.<br><br>Sedan vinkar den. Enkelt, nästan blygt.<br><br><span class='him'>Du ler.</span> Du vet inte åt vem du ler, men det spelar ingen roll. Det finns någon däruppe som tänder ett ljus och väntar utan krav — som vinkar och låter dig bestämma om du vill komma in.<br><br>Det är tillräckligt.",
+      choices: [
+        { id: "aba", label: "Vinka tillbaka", text: "Du lyfter handen. Skuggan i fönstret stannar." },
+        { id: "abb", label: "Gå in ändå", text: "Du bestämmer dig. Du trycker ner handtaget." }
+      ]
+    },
+    ba: {
+      chapter: "kapitel tre — sjön",
+      stars: "✦ · · ✦ ·",
+      text: "Ni sitter i tystnad och det är inte alls obekvämt. Melodin ebbar ut. Vattnet är stilla. Du märker att föremålet i handen glöder svagt nu — ett stilla, pålitligt ljus.<br><br>'Det är hans', säger kvinnan plötsligt, utan att du frågat.<br><br>Du nickar. Du visste redan.<br><br><span class='him'>'Han bär också på ett.'</span><br><br>Du tittar ner på det i handen och förstår att det inte är ett objekt alls. Det är ett avstånd — omgjort till något du kan hålla i.",
+      choices: [
+        { id: "baa", label: "Håll det hårdare", text: "Du sluter fingrarna. Det lyser starkare." },
+        { id: "bab", label: "Håll det öppet", text: "Du öppnar handflatan. Ljuset stiger upp och smälter in i stjärnorna." }
+      ]
+    },
+    bb: {
+      chapter: "kapitel tre — svaret",
+      stars: "· · ✦ · ·",
+      text: "'Jag är det du redan vet', säger hon. 'Det du bär på och glömmer att du bär på.'<br><br>Du förstår inte riktigt, men du förstår ändå. Som när man läser en mening och den sitter kvar i kroppen långt efter att ögonen gått vidare.<br><br><span class='him'>Hon liknar inte honom. Men hennes sätt att titta på dig — som om du är värd att se ordentligt — det gör det.</span><br><br>Hon räcker dig något. En liten sten, alldeles vanlig. Du tar den.",
+      choices: [
+        { id: "bba", label: "Stoppa den i fickan", text: "Den är din nu. En liten tyngd att bära hem." },
+        { id: "bbb", label: "Kasta den i sjön", text: "Du skickar iväg den. Den sjunker sakta och stjärnorna rippar." }
+      ]
+    },
+    ca: {
+      chapter: "kapitel tre — orden",
+      stars: "✦ · · · ✦",
+      text: "Du läser. Det är inte ett långt brev. Men varje mening sitter på sin rätta plats, som om det skrivits om och om igen tills det bara var kärnan kvar.<br><br>Det handlar om hur det är att sakna någon och inte känna det som en brist, utan som ett bevis. <em>Om du inte saknade, skulle det inte betyda något.</em><br><br><span class='him'>Det handlar om dig. Och om avstånd. Och om att det finns en skillnad mellan att vara borta och att vara frånvarande.</span><br><br>Sista raden är bara: <em>Godnatt.</em>",
+      choices: [
+        { id: "caa", label: "Läs om det", text: "Du börjar om från början. Det är värt en gång till." },
+        { id: "cab", label: "Lägg dig mot trädet", text: "Du lägger brevet i handen, blundar och lutar dig tillbaka." }
+      ]
+    },
+    cb: {
+      chapter: "kapitel tre — morgondagen",
+      stars: "· ✦ · · ✦",
+      text: "Du stoppar brevet tillbaka. Det är ingen flykt — det är klokhet. Ibland räcker det att veta att ett ord finns utan att behöva äga det just nu.<br><br>Skogen är tyst men inte tom. Runt dig rör sig saker i periferin — en fladdermus, vindpust, en gren som sätter sig igen. Livet pågår, precis som det ska.<br><br><span class='him'>Och han är del av det — inte som en frånvaro utan som en riktning. Som norr.</span><br><br>Du vet att du hittar hem.",
+      choices: [
+        { id: "cba", label: "Följ stigen tillbaka", text: "Du reser dig. Det är dags." },
+        { id: "cbb", label: "Sov lite till", text: "Du litar på att skogen håller om dig en stund till." }
+      ]
+    }
+  };
+
+  var endings = {
+    aaa: "Du går ut genom den nya dörren och trädgården på andra sidan välkomnar dig med daggvått gräs och en himmel som precis börjar bli lila i kanten. Det är inte morgon ännu, men det är nästan. Du har gjort hela resan. Du bar honom med dig hela vägen — och nu kan du vila.",
+    aab: "Du somnar i det lilla rummet med ljuset brinnande. Det är kanske det modigaste du gjort på länge — att låta sig tas om hand, att lita på att värmen håller. Du är inte ensam. Det var du aldrig.",
+    aba: "Skuggan i fönstret vinkade tillbaka och ni stod där ett tag, du nere, han där uppe, ingenting mer än en gest över avståndet — men det räckte. Det räckte fullständigt. Somna nu.",
+    abb: "Inne i tornet finns ingenting du inte kände till sedan innan. Men det är annorlunda att se det. Att gå dit. Att välja det. Du la dig ner och kände dig trygg. Det är tillräckligt.",
+    baa: "Ljuset i din hand lyser starkare och starkt nog att kasta skuggor. Du är inte rädd för mörkret här — du bär ditt eget ljus och det räcker. Det har alltid räckt.",
+    bab: "Stjärnorna tog emot det. Och nu är de ett lite fler. Du vet inte varför det känns som ett löfte, men det gör det — att det du skickar ut i världen alltid hittar tillbaka.",
+    bba: "Du bär hem stenen. Det är ingenting speciellt med den. Och ändå. Den påminner dig om att det lilla, konkreta, vanliga — det är precis vad kärlek är gjord av.",
+    bbb: "Stenen sjönk och ripparna nådde stranden. Allt som kastar sig ut mot vattnet når till slut kanten. Det gäller också saknad. Det gäller också längtan.",
+    caa: "Andra gången läste du det annorlunda. Tredje gången ännu mer. Ord är så — de ger sig åt dig i rätt ordning, som om de vet att du behöver tid. Nu vet du. Nu kan du sova.",
+    cab: "Ryggen mot trädet, brevet i handen, stjärnorna ovanför. Det finns stunder som är fullständiga precis som de är. Det här är en sådan. Låt den vara.",
+    cba: "Du följde stigen tillbaka och skogen var mjukare nu, som om den kände dig igen. Hemvägen är alltid kortare. Och hemma — vad det nu är, vem det nu är — väntar.",
+    cbb: "Du slumrar i skogsmörkret och det är det tryggaste du gjort. Skogen vakade. Stjärnorna höll vakt. Och i handflatan vilade föremålet som alltid påminner dig om att du är ihågkommen."
+  };
+
+  function render(id) {
+    var el = document.getElementById('saga-content');
+    var sc = scenes[id];
+
+    if (!sc) {
+      var end = endings[id] || "Sagan är slut.";
+      el.innerHTML =
+        '<div class="s-fade">' +
+        '<div class="s-chapter">slutet — och sömnen</div>' +
+        '<div class="s-stars">✦ · ✦ · ✦</div>' +
+        '<div class="s-text">' + end + '</div>' +
+        '<div class="s-ending">' +
+        '<div class="s-fromhim">Godnatt, kära du.<br>Jag tänker på dig.</div>' +
+        '</div>' +
+        '<button class="s-restart" onclick="sagaRender(\'start\')">börja om från början ↩</button>' +
+        '</div>';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    var btns = sc.choices.map(function(ch) {
+      return '<button class="s-btn" onclick="sagaRender(\'' + ch.id + '\')">' +
+             '<span class="s-lead">' + ch.label + '</span>' +
+             ch.text +
+             '</button>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="s-fade">' +
+      '<div class="s-chapter">' + sc.chapter + '</div>' +
+      '<div class="s-stars">' + sc.stars + '</div>' +
+      '<div class="s-text">' + sc.text + '</div>' +
+      '<div class="s-div"></div>' +
+      '<div class="s-clabel">vad väljer du?</div>' +
+      btns +
+      '</div>';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  window.sagaRender = render;
+  render('start');
+})();
+</script>
+</body>
+</html>
