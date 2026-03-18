@@ -3,315 +3,586 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>En saga till dig</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Raleway:wght@300;400&display=swap" rel="stylesheet">
+<title>Grävlingarnas Hämnd</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;}
+body{background:#12100d;color:#e8e0d0;font-family:'Lora',Georgia,serif;min-height:100vh;}
+#wrap{max-width:620px;margin:0 auto;padding:2.5rem 1.4rem 6rem;}
 
-  html { font-size: 16px; }
+/* HUD */
+#hud{display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;}
+.stat{font-family:'Raleway',sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5a5040;display:flex;align-items:center;gap:6px;}
+.stat span{color:#c8b890;font-weight:500;}
+.bar{display:inline-block;width:60px;height:6px;background:#1e1a14;border-radius:3px;overflow:hidden;vertical-align:middle;}
+.bar-fill{height:100%;border-radius:3px;transition:width .4s;}
+.bar-fill.hp{background:#8a6a2a;}
+.bar-fill.cool{background:#4a7a5a;}
 
-  body {
-    background: #0d0c0a;
-    color: #e8e4dc;
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    min-height: 100vh;
-    padding: 0;
-  }
+/* Chapter header */
+.ch{font-family:'Raleway',sans-serif;font-weight:300;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6a5a3a;margin-bottom:.3rem;}
+.star{font-size:12px;letter-spacing:.3em;color:#2e2820;margin-bottom:1.4rem;}
 
-  #saga-wrap {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 3rem 1.5rem 6rem;
-  }
+/* Story text */
+.txt{font-size:18px;line-height:2.05;color:#cfc8b5;font-style:italic;}
+.txt em{font-style:normal;font-weight:600;color:#efe8d5;}
+.txt .bad{font-style:normal;color:#c05030;}
+.txt .good{font-style:normal;color:#8ab870;}
+.txt .note{display:block;font-style:normal;color:#b09060;font-size:15px;border-left:2px solid #2e2820;padding-left:.8rem;margin:1rem 0;line-height:1.85;}
+.txt .him{font-style:normal;color:#9a8a6a;}
 
-  .s-chapter {
-    font-family: 'Raleway', sans-serif;
-    font-weight: 300;
-    font-size: 10px;
-    letter-spacing: .22em;
-    text-transform: uppercase;
-    color: #6a6660;
-    margin-bottom: .4rem;
-  }
+/* Log */
+#log{margin-top:1.2rem;font-family:'Raleway',sans-serif;font-size:12px;color:#4a4030;line-height:1.7;border-top:1px solid #1e1a14;padding-top:.8rem;}
 
-  .s-stars {
-    font-size: 13px;
-    letter-spacing: .35em;
-    color: #4a4845;
-    margin-bottom: 1.6rem;
-  }
+/* Choices */
+.qlabel{font-family:'Raleway',sans-serif;font-weight:300;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#2e2820;margin:1.8rem 0 .6rem;}
+.btn{display:block;width:100%;text-align:left;background:#181410;border:1px solid #2a2218;border-radius:10px;padding:.85rem 1.1rem;font-family:'Lora',Georgia,serif;font-size:16px;line-height:1.75;color:#a89878;cursor:pointer;margin-bottom:.5rem;transition:background .2s,border-color .2s,color .2s;}
+.btn:hover{background:#221c14;border-color:#5a4828;color:#e8e0d0;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.blead{font-family:'Raleway',sans-serif;font-size:9px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#5a4828;display:block;margin-bottom:3px;}
+.btn.danger .blead{color:#8a3020;}
+.btn.danger{border-color:#3a1810;}
+.btn.danger:hover{border-color:#8a3020;background:#1e0e08;}
 
-  .s-text {
-    font-size: 19px;
-    line-height: 1.95;
-    color: #ddd8ce;
-    font-style: italic;
-  }
+.div{width:30px;height:1px;background:#2a2218;margin:1.5rem 0;}
 
-  .s-text em {
-    font-style: normal;
-    font-weight: 500;
-    color: #f0ebe0;
-  }
+/* End */
+.endbox{border:1px solid #2a2218;border-radius:10px;padding:1.5rem 1.2rem;margin-top:1.5rem;background:#0e0c08;}
+.msg{font-family:'Raleway',sans-serif;font-weight:300;font-size:14px;letter-spacing:.06em;color:#6a5a3a;line-height:1.9;}
+.again{margin-top:1.6rem;font-family:'Raleway',sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;background:none;border:none;color:#2a2218;cursor:pointer;padding:0;transition:color .2s;}
+.again:hover{color:#6a5a3a;}
 
-  .s-text .him {
-    font-style: normal;
-    color: #9a9088;
-  }
+/* Death screen */
+.dead{text-align:center;padding:2rem 0;}
+.dead .skull{font-size:48px;margin-bottom:1rem;display:block;}
+.dead .dtitle{font-family:'Raleway',sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#8a3020;margin-bottom:1rem;}
+.dead .dtext{font-size:16px;line-height:1.9;color:#7a6a50;font-style:italic;margin-bottom:1.5rem;}
 
-  .s-clabel {
-    font-family: 'Raleway', sans-serif;
-    font-weight: 300;
-    font-size: 10px;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: #4a4845;
-    margin: 1.8rem 0 .7rem;
-  }
-
-  .s-btn {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: #141210;
-    border: 1px solid #2a2824;
-    border-radius: 10px;
-    padding: .9rem 1.1rem;
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 17px;
-    line-height: 1.7;
-    color: #c8c2b8;
-    cursor: pointer;
-    margin-bottom: .55rem;
-    transition: background .2s, border-color .2s, color .2s;
-  }
-
-  .s-btn:hover {
-    background: #1c1a17;
-    border-color: #3e3b36;
-    color: #e0dbd0;
-  }
-
-  .s-lead {
-    font-family: 'Raleway', sans-serif;
-    font-size: 9px;
-    font-weight: 400;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: #4a4845;
-    display: block;
-    margin-bottom: 4px;
-  }
-
-  .s-div {
-    width: 32px;
-    height: 1px;
-    background: #2a2824;
-    margin: 1.6rem 0;
-  }
-
-  .s-ending {
-    border: 1px solid #2a2824;
-    border-radius: 10px;
-    padding: 1.4rem 1.1rem;
-    margin-top: 1.5rem;
-    background: #111009;
-  }
-
-  .s-fromhim {
-    font-family: 'Raleway', sans-serif;
-    font-weight: 300;
-    font-size: 14px;
-    letter-spacing: .07em;
-    color: #8a8480;
-    line-height: 1.8;
-    font-style: normal;
-  }
-
-  .s-restart {
-    margin-top: 1.6rem;
-    font-family: 'Raleway', sans-serif;
-    font-size: 10px;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    background: none;
-    border: none;
-    color: #3a3835;
-    cursor: pointer;
-    padding: 0;
-    transition: color .2s;
-  }
-
-  .s-restart:hover { color: #6a6660; }
-
-  .s-fade {
-    animation: sfade .7s ease forwards;
-    opacity: 0;
-  }
-
-  @keyframes sfade {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+.fade{animation:fin .55s ease forwards;opacity:0;}
+@keyframes fin{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
 </style>
 </head>
 <body>
-<div id="saga-wrap">
-  <div id="saga-content"></div>
+<div id="wrap">
+  <div id="hud">
+    <div class="stat">Mod <div class="bar"><div class="bar-fill hp" id="b-hp" style="width:80%"></div></div> <span id="v-hp">80</span></div>
+    <div class="stat">Stövlar <div class="bar"><div class="bar-fill cool" id="b-boot" style="width:100%"></div></div> <span id="v-boot">Hela</span></div>
+    <div class="stat">Mannen: <span id="v-man">Okänd</span></div>
+    <div class="stat">Grävlingar nedlagda: <span id="v-kills">0</span></div>
+  </div>
+  <div id="c"></div>
+  <div id="log"></div>
 </div>
 <script>
 (function(){
-  var scenes = {
-    start: {
-      chapter: "kapitel ett — tröskeln",
-      stars: "· · ✦ · ·",
-      text: "Du vaknar i en skog du inte känner igen. Det är natt, men ljust — stjärnorna hänger låga, som om himlen kommit ner för att hålla dig sällskap. Marken är mjuk under fötterna. Det luktar jord och något sött du inte kan sätta ord på.<br><br>I handflatan bär du ett litet föremål. Du vet inte hur det hamnade där, men det <em>känns</em> som om det alltid funnits. Värmen från det sprider sig uppåt i armen och påminner dig om <span class='him'>någon du saknar.</span><br><br>Framför dig delar sig stigen.",
-      choices: [
-        { id: "a", label: "Mot ljuset", text: "Du följer ett svagt sken som glimmar mellan träden — som ett fönster långt bort." },
-        { id: "b", label: "Mot musiken", text: "Något spelar. Tunnt, avlägset — som om vinden lärt sig en melodi." },
-        { id: "c", label: "Stanna", text: "Du sätter dig ner vid roten av ett gammalt träd och lyssnar på tystnaden." }
-      ]
-    },
-    a: {
-      chapter: "kapitel två — ljuset",
-      stars: "✦ · · · ✦",
-      text: "Du följer skenet och stigen sluttar uppåt. Det är svårt att gå men du orkar — det är som om föremålet i handen väger dig ner på rätt sätt, som ett ankare mot marken snarare än mot havet.<br><br>Plötsligt öppnar sig skogen och du ser det: ett gammalt torn, ensamt på en höjd. I det översta fönstret brinner ett ljus. Någon har tänt det.<br><br>Det slår dig att du sett det tornet förut. Inte i verkligheten — i ett minne. En röst, sent en kväll, <span class='him'>som sa att han alltid skulle hålla ett ljus tänt.</span><br><br>Du stannar vid tornets dörr.",
-      choices: [
-        { id: "aa", label: "Gå in", text: "Dörren är olåst. Du trycker ner handtaget." },
-        { id: "ab", label: "Titta uppåt", text: "Du tar ett steg tillbaka och söker fönstret med blicken." }
-      ]
-    },
-    b: {
-      chapter: "kapitel två — melodin",
-      stars: "· ✦ · ✦ ·",
-      text: "Melodin leder dig längs en stig som vindlar som en flod. Träden blir glesare och gläntan öppnar sig mot en sjö — fullkomligt stilla, ett spegelgolv mot natthimlen.<br><br>Vid stranden sitter en kvinna och spelar. Hon ser dig och ler utan att sluta. Musiken bär på något igenkänt.<br><br>Du har hört den förut. Inte den exakta melodin, men känslan i den — <span class='him'>den påminner om ett skratt i telefonen mitt i natten, om en röst som vet precis vad man håller på att säga.</span><br><br>Kvinnan nickar åt dig att komma nära.",
-      choices: [
-        { id: "ba", label: "Sätt dig ner", text: "Du sätter dig i gräset bredvid henne och lyssnar." },
-        { id: "bb", label: "Fråga vem hon är", text: "Du öppnar munnen. Hon svarar innan du hunnit ställa frågan." }
-      ]
-    },
-    c: {
-      chapter: "kapitel två — stillheten",
-      stars: "· · · ✦ ·",
-      text: "Du sitter länge. Skogen andas runt dig. En räv springer förbi utan att se dig. En stjärna rör sig över himlen — för snabbt för att vara en stjärna.<br><br>Ur fickan — du vet inte varför du stoppat handen dit — tar du fram ett vikt papper. Det är ett brev. Handstilen är välbekant och handflatan värmer när du rör vid bokstäverna.<br><br><span class='him'>Du behöver inte läsa det. Du vet redan vad det säger.</span> Men du vecklar ut det ändå, i stjärnornas ljus.<br><br>Det inleds med ditt namn.",
-      choices: [
-        { id: "ca", label: "Läs vidare", text: "Du låter orden ta sin tid." },
-        { id: "cb", label: "Vik ihop det igen", text: "Du sparar det till imorgon. Det räcker att veta att det finns." }
-      ]
-    },
-    aa: {
-      chapter: "kapitel tre — rummet",
-      stars: "✦ · ✦ · ✦",
-      text: "Inuti är det varmt. På ett litet bord brinner ett ljus, och bredvid det ligger saker som inte borde finnas där — <span class='him'>en handskrift du känner igen. En kaffekopp. En bok med ett vikt hörn på sidan du vet är den bästa.</span><br><br>Du förstår att detta rum är byggt för dig. Inte nyligen — länge sedan. Som om någon vetat att du en dag skulle behöva komma hit.<br><br>På väggen hänger en karta. Den visar vägar du ännu inte gått — men också den du tagit hit, markerad med en liten röd prick. <em>Du är här.</em>",
-      choices: [
-        { id: "aaa", label: "Följ en ny väg", text: "Det finns en dörr du inte lagt märke till. Den leder vidare." },
-        { id: "aab", label: "Stanna i rummet", text: "Du blåser inte ut ljuset. Du lägger dig ner och tar in värmen." }
-      ]
-    },
-    ab: {
-      chapter: "kapitel tre — fönstret",
-      stars: "· ✦ ✦ · ·",
-      text: "I fönstret uppe i tornet ser du en skugga röra sig. Sakta. Som om den vetat att du tittar och inte vill skrämma dig.<br><br>Sedan vinkar den. Enkelt, nästan blygt.<br><br><span class='him'>Du ler.</span> Du vet inte åt vem du ler, men det spelar ingen roll. Det finns någon däruppe som tänder ett ljus och väntar utan krav — som vinkar och låter dig bestämma om du vill komma in.<br><br>Det är tillräckligt.",
-      choices: [
-        { id: "aba", label: "Vinka tillbaka", text: "Du lyfter handen. Skuggan i fönstret stannar." },
-        { id: "abb", label: "Gå in ändå", text: "Du bestämmer dig. Du trycker ner handtaget." }
-      ]
-    },
-    ba: {
-      chapter: "kapitel tre — sjön",
-      stars: "✦ · · ✦ ·",
-      text: "Ni sitter i tystnad och det är inte alls obekvämt. Melodin ebbar ut. Vattnet är stilla. Du märker att föremålet i handen glöder svagt nu — ett stilla, pålitligt ljus.<br><br>'Det är hans', säger kvinnan plötsligt, utan att du frågat.<br><br>Du nickar. Du visste redan.<br><br><span class='him'>'Han bär också på ett.'</span><br><br>Du tittar ner på det i handen och förstår att det inte är ett objekt alls. Det är ett avstånd — omgjort till något du kan hålla i.",
-      choices: [
-        { id: "baa", label: "Håll det hårdare", text: "Du sluter fingrarna. Det lyser starkare." },
-        { id: "bab", label: "Håll det öppet", text: "Du öppnar handflatan. Ljuset stiger upp och smälter in i stjärnorna." }
-      ]
-    },
-    bb: {
-      chapter: "kapitel tre — svaret",
-      stars: "· · ✦ · ·",
-      text: "'Jag är det du redan vet', säger hon. 'Det du bär på och glömmer att du bär på.'<br><br>Du förstår inte riktigt, men du förstår ändå. Som när man läser en mening och den sitter kvar i kroppen långt efter att ögonen gått vidare.<br><br><span class='him'>Hon liknar inte honom. Men hennes sätt att titta på dig — som om du är värd att se ordentligt — det gör det.</span><br><br>Hon räcker dig något. En liten sten, alldeles vanlig. Du tar den.",
-      choices: [
-        { id: "bba", label: "Stoppa den i fickan", text: "Den är din nu. En liten tyngd att bära hem." },
-        { id: "bbb", label: "Kasta den i sjön", text: "Du skickar iväg den. Den sjunker sakta och stjärnorna rippar." }
-      ]
-    },
-    ca: {
-      chapter: "kapitel tre — orden",
-      stars: "✦ · · · ✦",
-      text: "Du läser. Det är inte ett långt brev. Men varje mening sitter på sin rätta plats, som om det skrivits om och om igen tills det bara var kärnan kvar.<br><br>Det handlar om hur det är att sakna någon och inte känna det som en brist, utan som ett bevis. <em>Om du inte saknade, skulle det inte betyda något.</em><br><br><span class='him'>Det handlar om dig. Och om avstånd. Och om att det finns en skillnad mellan att vara borta och att vara frånvarande.</span><br><br>Sista raden är bara: <em>Godnatt.</em>",
-      choices: [
-        { id: "caa", label: "Läs om det", text: "Du börjar om från början. Det är värt en gång till." },
-        { id: "cab", label: "Lägg dig mot trädet", text: "Du lägger brevet i handen, blundar och lutar dig tillbaka." }
-      ]
-    },
-    cb: {
-      chapter: "kapitel tre — morgondagen",
-      stars: "· ✦ · · ✦",
-      text: "Du stoppar brevet tillbaka. Det är ingen flykt — det är klokhet. Ibland räcker det att veta att ett ord finns utan att behöva äga det just nu.<br><br>Skogen är tyst men inte tom. Runt dig rör sig saker i periferin — en fladdermus, vindpust, en gren som sätter sig igen. Livet pågår, precis som det ska.<br><br><span class='him'>Och han är del av det — inte som en frånvaro utan som en riktning. Som norr.</span><br><br>Du vet att du hittar hem.",
-      choices: [
-        { id: "cba", label: "Följ stigen tillbaka", text: "Du reser dig. Det är dags." },
-        { id: "cbb", label: "Sov lite till", text: "Du litar på att skogen håller om dig en stund till." }
-      ]
-    }
-  };
 
-  var endings = {
-    aaa: "Du går ut genom den nya dörren och trädgården på andra sidan välkomnar dig med daggvått gräs och en himmel som precis börjar bli lila i kanten. Det är inte morgon ännu, men det är nästan. Du har gjort hela resan. Du bar honom med dig hela vägen — och nu kan du vila.",
-    aab: "Du somnar i det lilla rummet med ljuset brinnande. Det är kanske det modigaste du gjort på länge — att låta sig tas om hand, att lita på att värmen håller. Du är inte ensam. Det var du aldrig.",
-    aba: "Skuggan i fönstret vinkade tillbaka och ni stod där ett tag, du nere, han där uppe, ingenting mer än en gest över avståndet — men det räckte. Det räckte fullständigt. Somna nu.",
-    abb: "Inne i tornet finns ingenting du inte kände till sedan innan. Men det är annorlunda att se det. Att gå dit. Att välja det. Du la dig ner och kände dig trygg. Det är tillräckligt.",
-    baa: "Ljuset i din hand lyser starkare och starkt nog att kasta skuggor. Du är inte rädd för mörkret här — du bär ditt eget ljus och det räcker. Det har alltid räckt.",
-    bab: "Stjärnorna tog emot det. Och nu är de ett lite fler. Du vet inte varför det känns som ett löfte, men det gör det — att det du skickar ut i världen alltid hittar tillbaka.",
-    bba: "Du bär hem stenen. Det är ingenting speciellt med den. Och ändå. Den påminner dig om att det lilla, konkreta, vanliga — det är precis vad kärlek är gjord av.",
-    bbb: "Stenen sjönk och ripparna nådde stranden. Allt som kastar sig ut mot vattnet når till slut kanten. Det gäller också saknad. Det gäller också längtan.",
-    caa: "Andra gången läste du det annorlunda. Tredje gången ännu mer. Ord är så — de ger sig åt dig i rätt ordning, som om de vet att du behöver tid. Nu vet du. Nu kan du sova.",
-    cab: "Ryggen mot trädet, brevet i handen, stjärnorna ovanför. Det finns stunder som är fullständiga precis som de är. Det här är en sådan. Låt den vara.",
-    cba: "Du följde stigen tillbaka och skogen var mjukare nu, som om den kände dig igen. Hemvägen är alltid kortare. Och hemma — vad det nu är, vem det nu är — väntar.",
-    cbb: "Du slumrar i skogsmörkret och det är det tryggaste du gjort. Skogen vakade. Stjärnorna höll vakt. Och i handflatan vilade föremålet som alltid påminner dig om att du är ihågkommen."
-  };
+// Game state
+var st = { hp:80, boots:100, manStatus:"okänd", kills:0, metMan:false, savedMan:false, pikeEncounter:false, elkEncounter:false };
 
-  function render(id) {
-    var el = document.getElementById('saga-content');
-    var sc = scenes[id];
+function updHUD(){
+  document.getElementById('b-hp').style.width = st.hp+'%';
+  document.getElementById('v-hp').textContent = st.hp;
+  var bs = st.boots <= 0 ? 'Förstörda' : st.boots < 50 ? 'Skadade' : st.boots < 80 ? 'Tandmärkta' : 'Hela';
+  document.getElementById('b-boot').style.width = Math.max(0,st.boots)+'%';
+  document.getElementById('v-boot').textContent = bs;
+  document.getElementById('v-man').textContent = st.manStatus;
+  document.getElementById('v-kills').textContent = st.kills;
+}
 
-    if (!sc) {
-      var end = endings[id] || "Sagan är slut.";
-      el.innerHTML =
-        '<div class="s-fade">' +
-        '<div class="s-chapter">slutet — och sömnen</div>' +
-        '<div class="s-stars">✦ · ✦ · ✦</div>' +
-        '<div class="s-text">' + end + '</div>' +
-        '<div class="s-ending">' +
-        '<div class="s-fromhim">Godnatt, kära du.<br>Jag tänker på dig.</div>' +
-        '</div>' +
-        '<button class="s-restart" onclick="sagaRender(\'start\')">börja om från början ↩</button>' +
-        '</div>';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+var logLines = [];
+function addLog(txt){ logLines.push(txt); if(logLines.length>4) logLines.shift(); document.getElementById('log').innerHTML = logLines.join(' · '); }
 
-    var btns = sc.choices.map(function(ch) {
-      return '<button class="s-btn" onclick="sagaRender(\'' + ch.id + '\')">' +
-             '<span class="s-lead">' + ch.label + '</span>' +
-             ch.text +
-             '</button>';
-    }).join('');
+// Scene renderer
+function go(id){
+  var sc = S[id];
+  if(!sc){ console.warn('missing scene:',id); return; }
+  updHUD();
+  var el = document.getElementById('c');
 
-    el.innerHTML =
-      '<div class="s-fade">' +
-      '<div class="s-chapter">' + sc.chapter + '</div>' +
-      '<div class="s-stars">' + sc.stars + '</div>' +
-      '<div class="s-text">' + sc.text + '</div>' +
-      '<div class="s-div"></div>' +
-      '<div class="s-clabel">vad väljer du?</div>' +
-      btns +
-      '</div>';
+  if(sc.onEnter) sc.onEnter();
+  updHUD();
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  if(sc.dead){
+    el.innerHTML='<div class="fade dead"><span class="skull">💀</span><div class="dtitle">Du föll i strid</div><div class="dtext">'+sc.tx+'</div><button class="again" onclick="resetGame()">Börja om (du klarar det) ↩</button></div>';
+    return;
   }
 
-  window.sagaRender = render;
-  render('start');
+  if(sc.end){
+    el.innerHTML='<div class="fade"><div class="ch">epilog</div><div class="star">✦ · ✦ · ✦</div><div class="txt">'+sc.tx+'</div><div class="endbox"><div class="msg">Godnatt, kära du.<br>Jag tänker på dig.</div></div><button class="again" onclick="resetGame()">Spela igen ↩</button></div>';
+    return;
+  }
+
+  var btns = (sc.choices||[]).map(function(ch){
+    var cls = ch.danger ? ' danger' : '';
+    return '<button class="btn'+cls+'" onclick="go(\''+ch.to+'\')"><span class="blead">'+(ch.danger?'⚠ ':'')+ch.lb+'</span>'+ch.tx+'</button>';
+  }).join('');
+
+  el.innerHTML='<div class="fade"><div class="ch">'+sc.ch+'</div><div class="star">'+sc.st+'</div><div class="txt">'+sc.tx+'</div><div class="div"></div><div class="qlabel">'+(sc.ql||'vad gör du?')+'</div>'+btns+'</div>';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetGame(){
+  st={hp:80,boots:100,manStatus:"okänd",kills:0,metMan:false,savedMan:false,pikeEncounter:false,elkEncounter:false};
+  logLines=[];
+  document.getElementById('log').innerHTML='';
+  updHUD();
+  go('start');
+}
+
+// ─── SCENES ─────────────────────────────────────────────────────
+
+var S = {
+
+// ═══════════════════════════════════════════
+// ACT 1 — THE CALL
+// ═══════════════════════════════════════════
+
+start:{
+  ch:"akt i — det börjar med ett skrik",
+  st:"· · ✦ · ·",
+  tx:"Du är på vandring i skogen. Vädret är perfekt. Du har bra skor. Termosen är full. Allt är frid och fröjd.<br><br>Sedan hör du skriket.<br><br>Det kommer från stigen mot sjön — ett högt, förtvivlat skrik av den sorten som man inte kan ignorera, även om man egentligen vill dricka sitt kaffe i fred.<br><br>Skriket följs av ett andra ljud: ett lågt, rasande <span class='bad'>gnisslade</span>. Det är inte ett trevligt ljud. Det är inte ett djur som leker.<br><br>Det är ett djur som <em>menar allvar</em>.",
+  ql:"vad gör du?",
+  choices:[
+    {lb:"Spring mot skriket", tx:"Du kastar termosen och springer. Kaffe kan vänta.", to:"s1_run"},
+    {lb:"Gå försiktigt mot skriket", tx:"Du är modig men inte dum. Du tar det lugnt.", to:"s1_walk"},
+    {lb:"Ropa: »Hallå? Allt okej?«", tx:"Det klassiska misstaget. Men äkta.", to:"s1_shout"}
+  ]
+},
+
+s1_run:{
+  ch:"akt i — hjältemodet",
+  st:"✦ · · · ·",
+  tx:"Du rundar en buske och ser scenen.<br><br>En man sitter på en sten med benen uppdragna mot bröstet. Han är i 40-årsåldern, ser i övrigt fullt kapabel ut, och stirrar med en intensitet som kan beskrivas som <em>existentiell skräck</em> på något i gräset framför honom.<br><br>Det något är en <span class='bad'>grävling</span>.<br><br>Grävlingen är inte stor. Den är inte beväpnad med något konventionellt. Men den har ett uttryck i ansiktet som antyder att den tagit ett principbeslut om mannens stövlar och att inget ska stå i vägen för det beslutet.<br><br>I tassen håller den ett <span class='bad'>halvt knäckebröd</span> som den svänger som ett vapen.<br><br>Mannen ser dig. Hans ögon säger: <span class='him'>»Hjälp. Snälla. Jag är inte stolt över det här men situationen är vad den är.«</span>",
+  onEnter:function(){ st.metMan=true; st.manStatus="sitter på sten"; addLog("Mötte mannen."); },
+  ql:"grävlingen har redan tagit ett steg mot stövlarna.",
+  choices:[
+    {lb:"Ställ dig mellan mannen och grävlingen", tx:"Du tar position. Direkt.", to:"s2_block"},
+    {lb:"Försök prata med grävlingen", tx:"Kanske finns det en diplomatisk lösning.", to:"s2_talk"},
+    {lb:"Kasta din termos mot grävlingen", tx:"Du offrar kaffet. För en god sak.", to:"s2_throw", danger:true}
+  ]
+},
+
+s1_walk:{
+  ch:"akt i — den kloka approachen",
+  st:"· ✦ · · ·",
+  tx:"Du hör en andra sak nu när du rör dig sakta: ett lågt muttrande — inte från djuret, utan från en <em>människa</em>. Orden är otydliga men tonen är väldigt tydlig. Det är tonen hos någon som förhandlar med universum om hur man hamnade i den här situationen.<br><br>Du rundar hörnet.<br><br>En man. En sten. Benen uppdragna. En <span class='bad'>grävling</span> med ett halvt knäckebröd i tassen som bedömer mannes stövlar med professionell intensitet.<br><br>Mannen ser dig. Hans uttryck är komplicerat — lättnad, skam, mer lättnad, lite mer skam.<br><br><span class='him'>»Jag är inte rädd för den«</span>, säger han.<br><br>Grävlingen tar ett steg framåt.<br><br><span class='him'>»Okej, lite rädd«</span>, säger han.",
+  onEnter:function(){ st.metMan=true; st.manStatus="lite rädd"; addLog("Mötte mannen — han är lite rädd."); },
+  ql:"grävlingen har sett dig nu och verkar inte imponerad.",
+  choices:[
+    {lb:"Ställ dig mellan dem", tx:"Du tar position utan att tveka.", to:"s2_block"},
+    {lb:"Fråga mannen om han har mat", tx:"Grävlingen vill ha något. Kanske kan man omdirigera.", to:"s2_food"},
+    {lb:"Försök skrämma grävlingen", tx:"Du gör dig stor. Du stampar. Du fräser.", to:"s2_scare"}
+  ]
+},
+
+s1_shout:{
+  ch:"akt i — den klassiska felinbedömningen",
+  st:"· · · ✦ ·",
+  tx:"»Hallå? Allt okej?«<br><br>Tystnad.<br><br>Sedan, en sekund senare, ett svar:<br><br><span class='him'>»NEJ. DET ÄR ABSOLUT INTE OKEJ. DET ÄR EN—«</span><br><br>Resten av meningen försvinner i ett rasande <span class='bad'>gnisslande</span>.<br><br>Du springer.<br><br>Scenen är vad den är: en man på en sten, benen uppdragna, och en grävling med ett halvt knäckebröd som sett din rörelse och nu tittar på <em>dig</em> med ett uttryck som antyder att du precis gjort dig till del av problemet.<br><br><span class='him'>»Tack för att du kom«</span>, säger mannen från stenen. <span class='him'>»Den har hört dig nu. Den är fokuserad på oss båda.«</span><br><br>»<em>Oss</em>«, upprepar du.<br><br><span class='him'>»Välkommen till situationen.«</span>",
+  onEnter:function(){ st.metMan=true; st.manStatus="i knipa"; st.hp-=5; addLog("Grävlingen noterade dig. -5 mod."); },
+  ql:"grävlingen har ett knäckebröd och en plan.",
+  choices:[
+    {lb:"Ställ dig mellan dem", tx:"Okej. Du är i det nu. Lika bra att ta det fullt ut.", to:"s2_block"},
+    {lb:"Kasta något för att distrahera", tx:"Du letar i jackfickorna. Du hittar en energikaka.", to:"s2_throw"},
+    {lb:"Försök komma ihåg vad man gör vid grävlingsangrepp", tx:"Du vet faktiskt ingenting om det. Men du försöker.", to:"s2_think"}
+  ]
+},
+
+// ═══════════════════════════════════════════
+// ACT 2 — THE CONFRONTATION
+// ═══════════════════════════════════════════
+
+s2_block:{
+  ch:"akt ii — ögonkontakt med fienden",
+  st:"✦ · ✦ · ·",
+  tx:"Du ställer dig mellan mannen och grävlingen.<br><br>Grävlingen tittar på dig. Du tittar på grävlingen. Det är en stund av ömsesidig bedömning.<br><br>Den är ungefär 40 centimeter lång, har sand i pälsen och bär på knäckebrödet med en energi som säger <em>jag är redo att använda det</em>. Den gnisslar lågt. Det är inte ett varningsgnissel. Det är ett <span class='bad'>löftesgnisslar</span>.<br><br><span class='him'>»Bra jobbat«</span>, säger mannen bakom dig. <span class='him'>»Nu är vi båda i farozonen.«</span><br><br>»Det var poängen«, säger du.<br><br>En paus. Sedan, mjukare: <span class='him'>»Ja. Det förstår jag.«</span>",
+  ql:"grävlingen tar ett steg mot dina stövlar.",
+  choices:[
+    {lb:"Stå kvar. Blinka inte.", tx:"Du håller blicken. Det är ett dominansspel nu.", to:"s3_staredown"},
+    {lb:"Ta ett steg mot grävlingen", tx:"Offensivt. Obekvämt. Kanske effektivt.", to:"s3_advance"},
+    {lb:"Ropa på hjälp", tx:"Kanske finns det någon annan i närheten.", to:"s3_yell"}
+  ]
+},
+
+s2_talk:{
+  ch:"akt ii — diplomatins gränser",
+  st:"· · ✦ ✦ ·",
+  tx:"»Hej«, säger du till grävlingen.<br><br>Grävlingen tittar på dig.<br><br>»Jag förstår att du är arg. Men vi kan lösa det här utan våld.«<br><br>Grävlingen gnisslar. Det är inte ett samtyckesgnissel.<br><br>»Okej«, säger du. »Kanske inte utan våld. Men kanske med <em>minimalt</em> våld?«<br><br>Mannen på stenen tittar på dig med ett uttryck som är ungefär hälften beundran och hälften tvivel på din mentala hälsa.<br><br><span class='him'>»Pratar du med grävlingen?«</span><br><br>»Ja.«<br><br><span class='him'>»Fungerar det?«</span><br><br>Grävlingen tar ett steg mot stövlarna.<br><br>»Ännu inte«, säger du.",
+  ql:"diplomatin har sina begränsningar.",
+  choices:[
+    {lb:"Byt strategi — ställ dig emellan", tx:"Okej, prat fungerade inte. Kropp fungerar bättre.", to:"s3_staredown"},
+    {lb:"Fortsätt prata. Mer övertygande.", tx:"Du har inte gett upp. Du anpassar argumenten.", to:"s3_talktry2"},
+    {lb:"Fråga mannen vad som hände", tx:"Information är makt. Varför attackerar den?", to:"s3_askman"}
+  ]
+},
+
+s2_food:{
+  ch:"akt ii — mat som diplomati",
+  st:"· ✦ · ✦ ·",
+  tx:"»Har du mat?« frågar du mannen.<br><br><span class='him'>»Jag har... jag hade en smörgås. Men den tog den.«</span><br><br>»Den tog din smörgås?«<br><br><span class='him'>»Ja. Och sedan ville den ha mer. Och jag hade bara knäckebröd kvar och det tog den också men nu verkar den arg på att det <em>bara</em> var knäckebröd och—«</span><br><br>Du börjar förstå situationen. Grävlingen är inte en slumpmässig anfallare. Grävlingen är en konsument med höga förväntningar och dålig impulskontroll.<br><br>Du letar i din ryggsäck. Du hittar en halv smörgås inlindad i folie.",
+  onEnter:function(){ addLog("Förstod situationen: grävlingen vill ha mat."); },
+  ql:"grävlingen tittar på ryggsäcken.",
+  choices:[
+    {lb:"Kasta smörgåsen bort från mannen", tx:"Omdirigering. Klassisk.", to:"s3_redirect"},
+    {lb:"Håll smörgåsen och backa långsamt bort", tx:"Lura den bort från mannen.", to:"s3_lure"},
+    {lb:"Ge mannen smörgåsen att hålla", tx:"Han kan vara betet.", to:"s3_baitman", danger:true}
+  ]
+},
+
+s2_scare:{
+  ch:"akt ii — psykologisk krigföring",
+  st:"✦ · · ✦ ·",
+  tx:"Du gör dig stor. Du sträcker på dig. Du stampar i marken. Du gör ett ljud som du i efterhand inte riktigt kan kategorisera — något mellan ett fräsande och ett »HAJ«.<br><br>Mannen på stenen tittar på dig.<br><br>Grävlingen tittar på dig.<br><br>Sedan gnisslar grävlingen tillbaka. Det är ett längre gnisslar än ditt ljud. Det är ett gnisslar med <em>variation</em>. Det är möjligt att du just förlorade en tävling du inte visste att du var med i.",
+  onEnter:function(){ st.hp-=5; addLog("Grävlingen vann skrämselomgången. -5 mod."); },
+  ql:"grävlingen tar ett steg mot dig istället för mannen nu.",
+  choices:[
+    {lb:"Håll stånd. Gnissla igen.", tx:"Du vägrar ge upp. Du eskalerar.", to:"s3_staredown"},
+    {lb:"Ta ett taktiskt steg bakåt", tx:"Strategisk reträtt. Inte flykt. Strategi.", to:"s3_retreat"},
+    {lb:"Ropa på mannen att springa nu", tx:"Offra dig som avledning.", to:"s3_yell"}
+  ]
+},
+
+s2_throw:{
+  ch:"akt ii — projektil-taktiken",
+  st:"· · ✦ · ✦",
+  tx:"Du tar fram det du hittat — termosen, energikakan, vad som nu är — och kastar det i en båge bort från mannen.<br><br>Det landar med ett lämpligt ljud tre meter bort.<br><br>Grävlingen tittar på kasten. Tittar på stövlarna. Tittar på kastet igen. Det är tydligt att den väger alternativen med en intelligensnivå som är lätt oroande för att vara ett skogsdjur.<br><br>Sedan tar den ett steg mot kastet.<br><br>Sedan ett steg till.<br><br><span class='him'>»Det fungerar«</span>, säger mannen med en röst som låter genuint förvånad.<br><br>»Jag vet«, säger du, fast du inte var säker.",
+  onEnter:function(){ addLog("Kastade mat. Grävlingen intresserad."); },
+  ql:"grävlingen är halvvägs till kastet — men inte övertygad.",
+  choices:[
+    {lb:"Använd tillfället — dra mannen av stenen", tx:"Nu. Medan den är distraherad.", to:"s3_grab"},
+    {lb:"Kasta något mer för att hålla distraktionen", tx:"Dubbla upp. Håll den borta.", to:"s3_redirect"},
+    {lb:"Stå stilla och låt grävlingen äta", tx:"Vänta ut den. Låt den äta klart och hoppas.", to:"s3_wait"}
+  ]
+},
+
+s2_think:{
+  ch:"akt ii — vad man vet om grävlingar",
+  st:"✦ ✦ · · ·",
+  tx:"Du vet egentligen tre saker om grävlingar:<br><br>1. De är robusta.<br>2. De är envisa.<br>3. Den här en har ett halvt knäckebröd och en uppenbar agenda.<br><br>Det räcker inte som expertis.<br><br>Men mannen på stenen tittar på dig med ett uttryck som säger att du är det bästa han har just nu, och det är faktiskt ett ganska varmt uttryck trots omständigheterna.<br><br><span class='him'>»Har du nån plan?«</span> frågar han.<br><br>»Jag tänker på det«, säger du.<br><br><span class='him'>»Okej«</span>, säger han. <span class='him'>»Det räcker.«</span>",
+  onEnter:function(){ st.manStatus="lite mer trygg"; addLog("Mannen litar på dig."); },
+  ql:"grävlingen väntar inte på din plan.",
+  choices:[
+    {lb:"Ställ dig emellan och improvvisera", tx:"Plan B är ibland den bästa planen.", to:"s3_staredown"},
+    {lb:"Be mannen kasta sin jacka som distraktion", tx:"Teamwork. Dags.", to:"s3_teamwork"},
+    {lb:"Spring runt grävlingen och väck mannens uppmärksamhet", tx:"Omringning. Flankanfall.", to:"s3_flank"}
+  ]
+},
+
+// ═══════════════════════════════════════════
+// ACT 3 — THE CRISIS (and the pike)
+// ═══════════════════════════════════════════
+
+s3_staredown:{
+  ch:"akt iii — vem blinkar först",
+  st:"· ✦ · · ✦",
+  tx:"Du blinkrar inte. Grävlingen blinkar inte. Det är en sekund. Två. Fem.<br><br>Sedan händer något oväntat: ett <span class='bad'>fruktansvärt skrik</span> från sjön femtio meter bort.<br><br>Inte ett mänskligt skrik. Inte ett djurskrik. Något mittemellan — panik och vatten och ett ord som låter som <em>»GÄDDAN«</em>.<br><br>Grävlingen tittar mot sjön. Du tittar mot sjön. Mannen tittar mot sjön.<br><br>Ute i vattnet kämpar en badande person med något under ytan. Vattnet kokar. Det är inte behaglig kokning.<br><br><span class='him'>»Är det...?«</span> börjar mannen.<br><br>»En gädda«, bekräftar du. »En arg gädda.«<br><br>Grävlingen verkar också intresserad av dramat. Det är ditt fönster.",
+  onEnter:function(){ st.pikeEncounter=true; addLog("Gäddan anfaller vid sjön!"); },
+  ql:"grävlingen är distraherad — och badaren skriker.",
+  choices:[
+    {lb:"Dra mannen av stenen och spring till sjön", tx:"Prioritera den som är i vattnet. Nu.", to:"s4_toman"},
+    {lb:"Håll kvar grävlingens uppmärksamhet — skicka mannen till sjön", tx:"Du hanterar djuret. Han hanterar gäddan.", to:"s4_split"},
+    {lb:"Kasta något mot grävlingen och spring mot sjön", tx:"Avleda, evakuera, rädda. I den ordningen.", to:"s4_both"}
+  ]
+},
+
+s3_advance:{
+  ch:"akt iii — offensiv strategi",
+  st:"✦ · · · ✦",
+  tx:"Du tar ett steg mot grävlingen.<br><br>Den tar ett steg mot dig.<br><br>Du tar ett steg till.<br><br>Den tar ett steg till <em>och</em> gnisslar.<br><br>Det är en rörelsesekvens som inte verkar ha en naturlig avslutning på din fördel. Men innan den eskalerar ytterligare hörs det från sjön: ett plaskande, ett skrik, och ett ord som låter som <span class='bad'>»GÄDDAN«</span>.<br><br>Grävlingen vänder huvudet. Du vänder dig. Mannen vänder sig.<br><br>I sjön: kaos. En badande person, vatten som kokar runt dem, och en kontur under ytan som är <em>för stor</em> för att vara lugn.<br><br><span class='him'>»Det är en gädda«</span>, säger mannen bakom dig. <span class='him'>»Den är stor.«</span><br><br>»Jag ser det«, säger du.",
+  onEnter:function(){ st.pikeEncounter=true; addLog("Gäddan anfaller vid sjön!"); },
+  ql:"grävlingen är distraherad. badaren behöver hjälp.",
+  choices:[
+    {lb:"Till sjön — spring", tx:"Grävlingen får vänta. Badaren kan inte.", to:"s4_toman"},
+    {lb:"Kör bort grävlingen, sedan sjön", tx:"Tio sekunder. Sedan springer ni båda.", to:"s4_both"},
+    {lb:"Teamwork med mannen — dela upp", tx:"Han tar gäddan. Du håller grävlingen.", to:"s4_split"}
+  ]
+},
+
+s3_redirect:{
+  ch:"akt iii — matomdirigering",
+  st:"· · · ✦ ✦",
+  tx:"Du kastar maten. Grävlingen följer den. Mannen andas ut.<br><br>Det är en kortvarig seger — grävlingen äter med den koncentration som bara ett djur med ett mål kan ha, och för trettiofem sekunder är världen fin.<br><br>Sedan: skrik från sjön.<br><br>Vatten. Plask. Ett ord: <span class='bad'>»GÄDDA.«</span><br><br>Ni tittar allihop. I vattnet: en person som kämpar mot något under ytan. Gäddans fenor är synliga. Det är <em>inte</em> en liten gädda.<br><br>Grävlingen tittar mot sjön. Tittar på maten. Tittar mot sjön. Väljer maten.<br><br><span class='him'>»Det är ingen dålig livsstrategi«</span>, säger mannen lågmält.",
+  onEnter:function(){ st.pikeEncounter=true; st.manStatus="på benen"; addLog("Mannen är på benen. Gäddan anfaller!"); },
+  ql:"badaren i sjön skriker. grävlingen äter. ni två kan röra er.",
+  choices:[
+    {lb:"Spring till sjön tillsammans", tx:"Båda. Nu. Ingen lämnas.", to:"s4_toman"},
+    {lb:"Du springer — han vaktar grävlingen", tx:"Arbetsdelning.", to:"s4_split"},
+    {lb:"Hitta en lång pinne och hjälp badaren", tx:"Du improviserar räddningsutrustning.", to:"s4_stick"}
+  ]
+},
+
+s3_lure:{
+  ch:"akt iii — lockbetet",
+  st:"✦ · ✦ · ·",
+  tx:"Du backar med smörgåsen synligt. Grävlingen följer. Mannen på stenen ser en öppning och kliver ner — tyst, försiktigt, med den energin hos någon som inte vill göra ett enda onödigt ljud.<br><br>Det fungerar. I trettio sekunder.<br><br>Sedan händer två saker simultaneously:<br><br>Grävlingen inser att den blivit lurad och gnisslar med <span class='bad'>förnyad intensitet</span>.<br><br>Och från sjön: ett genomträngande skrik och ett ord — <span class='bad'>»GÄDDAN.«</span><br><br>Du tittar mot sjön. Mannen tittar mot sjön. Grävlingen tittar mot sjön.<br><br>En badande person kämpar med något under ytan. Fenor syns. Det är inte en vänlig gädda.",
+  onEnter:function(){ st.pikeEncounter=true; st.manStatus="på benen"; addLog("Mannen räddad från stenen! Gäddan anfaller!"); },
+  ql:"grävlingen är arg. badaren är i nöd. välj.",
+  choices:[
+    {lb:"Spring till sjön — mannen håller grävlingen", tx:"Han klarar det. Du hjälper badaren.", to:"s4_split"},
+    {lb:"Spring till sjön tillsammans", tx:"Grävlingen får vara arg. Badaren är prioritet.", to:"s4_toman"},
+    {lb:"Kasta smörgåsen åt grävlingen och spring", tx:"Köp tid. Spring.", to:"s4_both"}
+  ]
+},
+
+s3_grab:{
+  ch:"akt iii — räddningen",
+  st:"· ✦ ✦ · ·",
+  tx:"Du tar mannen i armen och drar. Han kliver ner från stenen med en fart som antyder att han väntat på exakt det här kommandot.<br><br>Ni backar fem steg. Tio. Grävlingen äter fortfarande, men med ett öga på er.<br><br>Mannen är bredvid dig nu för första gången. Han är lite skakig men försöker inte visa det, vilket du noterar utan att kommentera.<br><br><span class='him'>»Tack«</span>, säger han.<br><br>»Vänta«, säger du. »Vi är inte klara än.«<br><br>Som för att bekräfta det hörs från sjön ett plaskande, ett skrik, ett ord: <span class='bad'>»GÄDDAN.«</span>",
+  onEnter:function(){ st.manStatus="räddad från stenen"; st.savedMan=true; addLog("Mannen räddad! Gäddan anfaller vid sjön!"); st.pikeEncounter=true; },
+  ql:"badaren skriker. grävlingen äter. ni är fria att röra er.",
+  choices:[
+    {lb:"Spring till sjön", tx:"Båda. Direkt.", to:"s4_toman"},
+    {lb:"Hitta en lång gren längs vägen", tx:"Improvisation. Du har alltid gillat det.", to:"s4_stick"},
+    {lb:"Be mannen leta efter en båt eller paddel", tx:"Dela upp er smart.", to:"s4_split"}
+  ]
+},
+
+s3_wait:{
+  ch:"akt iii — tålamodets pris",
+  st:"✦ · · ✦ ·",
+  tx:"Du väntar. Grävlingen äter. Mannen sitter still.<br><br>Det är faktiskt lugnt i en och en halv minut.<br><br>Sedan ätit klart grävlingen, tittar på stövlarna igen, och gnisslar med <span class='bad'>förnyad beslutsamhet</span>. Maten var tydligen en aptitretare.<br><br><span class='him'>»Den är tillbaka«</span>, säger mannen onödigt.<br><br>Och från sjön: ett skrik. <span class='bad'>»GÄDDAN.«</span>",
+  onEnter:function(){ st.hp-=10; st.boots-=15; addLog("Grävlingen attackerade stöveln under väntan. -10 mod, stövel skadad."); st.pikeEncounter=true; },
+  ql:"grävlingen anfaller. sjön skriker. världen är kaotisk.",
+  choices:[
+    {lb:"Spring till sjön och ta mannen med", tx:"Lämna grävlingen. Gå.", to:"s4_toman"},
+    {lb:"Ge upp en stövel som avledning", tx:"Det är ett offer. Men det kanske fungerar.", to:"s4_boot", danger:true},
+    {lb:"Skrik på allting och alla", tx:"En generell eskalering.", to:"s3_yell"}
+  ]
+},
+
+s3_talktry2:{
+  ch:"akt iii — argumentens förfining",
+  st:"· · ✦ · ·",
+  tx:"»Lyssna«, säger du till grävlingen. »Jag förstår att stövlarna är provocerande. Det är ett konventionellt material med en komplex historia. Men det finns bättre sätt att—«<br><br>Grävlingen anfaller stöveln.<br><br>Det går fort. Det är ett beräknat, kraftfullt angrepp med knäckebrödet som ett kompletterande slagvapen. Du hoppar undan. Mannen på stenen ger ifrån sig ett ljud.",
+  onEnter:function(){ st.hp-=10; st.boots-=20; addLog("Grävlingen attackerade! -10 mod, stövel skadad."); },
+  ql:"diplomatin är avslutad. det är dags för action.",
+  choices:[
+    {lb:"Ställ dig emellan — fysiskt nu", tx:"Orden räcker inte. Kroppen tar vid.", to:"s3_staredown"},
+    {lb:"Spring och ta mannen med dig", tx:"Strategisk reträtt är inte feghet.", to:"s3_grab"},
+    {lb:"Kasta din jacka på grävlingen", tx:"Temporär förvirring.", to:"s3_redirect"}
+  ]
+},
+
+s3_askman:{
+  ch:"akt iii — bakomliggande orsaker",
+  st:"✦ · · · ·",
+  tx:"»Vad hände egentligen?« frågar du mannen utan att ta blicken från grävlingen.<br><br><span class='him'>»Jag åt min smörgås och den kom fram och ville ha den och jag gav den lite och då ville den ha hela och sedan knäckebrödet och sedan—«</span><br><br>»Du matade den.«<br><br><span class='him'>»Jag delade.«</span><br><br>»Det är samma sak med grävlingar.«<br><br><span class='him'>»Det visste jag inte.«</span><br><br>Grävlingen tittar på mannen med ett uttryck som är svårt att tolka men som tydligt innehåller förväntningar.<br><br>Du förstår nu. Det är inte aggression — det är <em>kundservice-missnöje</em>. Den anser att mannen är en ojämn leverantör.",
+  onEnter:function(){ addLog("Insåg: grävlingen är en missnöjd matgäst."); },
+  ql:"grävlingen vill ha mer. du förstår nu varför.",
+  choices:[
+    {lb:"Ta fram din mat och omdirigera", tx:"Du tar rollen som ny och bättre leverantör.", to:"s3_redirect"},
+    {lb:"Be mannen gå bakåt — du tar över", tx:"Byt ut den dåliga leverantören.", to:"s3_staredown"},
+    {lb:"Förklara för mannen att han måste sluta ge den mat", tx:"Källan till problemet är mannens genero­sitet.", to:"s3_teamwork"}
+  ]
+},
+
+s3_yell:{
+  ch:"akt iii — nödropet",
+  st:"· ✦ · ✦ ·",
+  tx:"Du ropar. Högt. På allting och ingen i synnerhet.<br><br>Det händer fyra saker:<br><br>1. Grävlingen backar ett halvt steg.<br>2. Mannen sitter rakt upp på stenen.<br>3. En flock sidensvans exploderar ur ett träd.<br>4. Från sjön: ett ännu högre skrik. <span class='bad'>»GÄDDAN! DEN ÄR TILLBAKA!«</span><br><br>Grävlingen verkar genuint osäker på vad den ska prioritera. Du med.",
+  onEnter:function(){ st.pikeEncounter=true; addLog("Skapet ned grävlingen. Gäddan är tillbaka vid sjön!"); },
+  ql:"kaos i alla riktningar. välj din kamp.",
+  choices:[
+    {lb:"Spring till sjön — gäddan är akutare", tx:"En gädda under vatten är mer akut än en grävling på land.", to:"s4_toman"},
+    {lb:"Dra mannen av stenen och spring", tx:"Ta honom med. Ingen lämnas i grävlingnärheten.", to:"s4_toman"},
+    {lb:"Håll grävlingens uppmärksamhet — skicka mannen", tx:"Du är betet. Han springer.", to:"s4_split"}
+  ]
+},
+
+s3_teamwork:{
+  ch:"akt iii — samarbete",
+  st:"✦ ✦ · · ✦",
+  tx:"»Kasta jackan!« säger du till mannen.<br><br>Han gör det — utan att fråga varför, utan att tveka — och jackan landar som ett tillfälligt tält över grävlingens omedelbara synfält.<br><br>Det ger er fyra sekunder.<br><br>Det räcker.<br><br>Ni rör er bakåt, koordinerat, och när grävlingen tar sig ur jackan är ni tillräckligt långt borta för att läget är annorlunda.<br><br>Mannen är bredvid dig nu. Han andas lite för fort men ler lite, vilket är en rimlig kombination.<br><br><span class='him'>»Bra idé med jackan«</span>, säger han.<br><br>»Din jacka«, påpekar du.<br><br><span class='him'>»Bra idé med min jacka«</span>, rättar han sig.<br><br>Från sjön: ett skrik. <span class='bad'>»GÄDDAN!«</span>",
+  onEnter:function(){ st.manStatus="räddad"; st.savedMan=true; st.pikeEncounter=true; addLog("Teamwork! Mannen räddad. Gäddan anfaller vid sjön!"); },
+  ql:"grävlingen är tillfälligt handhavd. sjön skriker.",
+  choices:[
+    {lb:"Spring till sjön — båda", tx:"Ni springer tillsammans.", to:"s4_toman"},
+    {lb:"Han tar sjön, du håller grävlingen", tx:"Dela upp. Ni klarar båda.", to:"s4_split"},
+    {lb:"Hitta något att använda vid sjön", tx:"Improvisation längs vägen.", to:"s4_stick"}
+  ]
+},
+
+s3_retreat:{
+  ch:"akt iii — taktisk reträtt",
+  st:"· · · · ✦",
+  tx:"Du tar ett steg bakåt. Sedan ett till. Grävlingen följer — men långsammare. Den testet dig.<br><br>Mannen på stenen ser ditt manöver och kliver ner tyst, utan instruktion, och ansluter sig till din reträtt. Det är ett bra tecken. Folk som kan läsa situationer utan att bli tillsagda är värdefulla.<br><br>Ni backar femton meter och grävlingen stannar. Den gnisslar en sista gång — mer av princip än ambition — och sätter sig ner.<br><br>Seger. Möjligen.<br><br>»Tack«, säger mannen bredvid dig. Sedan: skrik från sjön. <span class='bad'>»GÄDDAN!«</span>",
+  onEnter:function(){ st.manStatus="räddad"; st.savedMan=true; st.pikeEncounter=true; addLog("Taktisk reträtt lyckades. Gäddan anfaller!"); },
+  ql:"grävlingen är hanterad. sjön är inte.",
+  choices:[
+    {lb:"Spring till sjön", tx:"Direkt.", to:"s4_toman"},
+    {lb:"Spring till sjön — mannen med", tx:"Ni springer tillsammans.", to:"s4_toman"},
+    {lb:"Hitta en lång pinne längs vägen", tx:"Du improviserar räddningsutrustning.", to:"s4_stick"}
+  ]
+},
+
+s3_flank:{
+  ch:"akt iii — flankrörelsen",
+  st:"✦ · · ✦ ·",
+  tx:"Du springer runt grävlingen i en vid båge. Den svänger sig för att följa dig. Mannen på stenen ser sitt tillfälle — kliver ner, tar tre snabba steg bakåt och är fri.<br><br>Grävlingen tittar på mannen. Tittar på dig. Tittar på mannen.<br><br>Sedan tittar den på sjön, för nu hörs det: ett plaskande, ett skrik, ett ord. <span class='bad'>»GÄDDAN.«</span><br><br>Grävlingen verkar fatta ett beslut och sätter sig ner med ett uttryck som säger att den inte längre orkar med er båda.<br><br><span class='him'>»Smart«</span>, säger mannen bredvid dig, och han menar det.",
+  onEnter:function(){ st.manStatus="räddad"; st.savedMan=true; st.pikeEncounter=true; addLog("Flanken lyckades! Mannen fri. Gäddan anfaller!"); },
+  ql:"sjön skriker. grävlingen ger upp er. välj.",
+  choices:[
+    {lb:"Spring till sjön", tx:"Direkt. Båda.", to:"s4_toman"},
+    {lb:"Hitta en pinne — improviserat räddningsverktyg", tx:"Förbered dig tio sekunder. Spring sedan.", to:"s4_stick"},
+    {lb:"Han tar sjön — du håller koll på grävlingen", tx:"Ni delar upp er smart.", to:"s4_split"}
+  ]
+},
+
+// ═══════════════════════════════════════════
+// ACT 4 — THE PIKE / RESOLUTION
+// ═══════════════════════════════════════════
+
+s4_toman:{
+  ch:"akt iv — mot sjön",
+  st:"· ✦ · · ✦",
+  tx:"Ni springer. Grenverk och gräs, och sedan öppnar sig sjön i all sin dramatik.<br><br>Badaren — en äldre herre med en mustasch som inte verkar vara gjord för panik men ändå är det — är halvvägs till land. Gäddan, synlig som en grå kontur under ytan, cirkulerar.<br><br>Gäddor anfaller inte normalt människor. Den här gäddan verkar inte ha fått det memo.<br><br>Mannen bredvid dig ser sig om. Hittar en lång nedfallen gren. Räcker den till dig utan ett ord.<br><br>Det är ett bra drag av en man som lyssnar på situationen.",
+  onEnter:function(){ st.manStatus="springer med dig"; addLog("Springer till sjön med mannen."); },
+  ql:"gäddan cirkulerar. badaren är nära land men inte där.",
+  choices:[
+    {lb:"Räck ut grenen till badaren", tx:"Dra in honom. Nu.", to:"s5_save"},
+    {lb:"Slå grenen mot vattnet för att skrämma gäddan", tx:"Störa jaktinstinkten.", to:"s5_splash"},
+    {lb:"Gå ut i vattnet lite — locka gäddan mot dig", tx:"Det är dumt och modigt och kanske fungerar det.", to:"s5_bait", danger:true}
+  ]
+},
+
+s4_split:{
+  ch:"akt iv — arbetsdelning",
+  st:"✦ · · · ·",
+  tx:"»Ta sjön«, säger du till mannen. »Jag håller koll på grävlingen.«<br><br>Han tittar på dig. En sekund — inte av tvivel, utan av något mer komplicerat. Sedan nickar han och springer.<br><br>Du vänder dig mot grävlingen, som fortfarande sitter och ser lite besviken ut på hela situationen.<br><br>Ni sitter i ett standoff. Du och grävlingen. Grävlingen och du.<br><br>Från sjön hör du skrik, plask, ett »HALLÅ DU GREN!« och sedan — tystnad. Sedan ett »okej.«<br><br>Sedan mannens röst, andförflammad men stabil: <span class='him'>»Badaren är inne. Gäddan har gett upp. Hur går det för dig?«</span><br><br>»Grävlingen och jag har en överenskommelse«, säger du.<br><br>Grävlingen gnisslar.<br><br>»Vi håller på att nå en överenskommelse«, rättar du dig.",
+  onEnter:function(){ addLog("Ni delade upp er. Båda frontarna hanteras."); },
+  ql:"grävlingen har inte gett upp. mannen är på väg tillbaka.",
+  choices:[
+    {lb:"Håll kvar grävlingens blick tills mannen är tillbaka", tx:"Lite till. Bara lite till.", to:"s5_hold"},
+    {lb:"Backa sakta mot sjön och mannen", tx:"Gemensam reträtt. Bättre position.", to:"s5_save"},
+    {lb:"Erbjud grävlingen din smörgås i utbyte mot fred", tx:"Den sista diplomatiska gesten.", to:"s5_peace"}
+  ]
+},
+
+s4_stick:{
+  ch:"akt iv — improvisationen",
+  st:"· · ✦ ✦ ·",
+  tx:"Du svänger av stigen och hittar en lång gren — perfekt, faktiskt, som om skogen förberedde sig — och springer med den mot sjön.<br><br>Mannen springer bredvid dig utan att du behövt säga till. Det är den sortens synkronisering man inte planerar.<br><br>Vid strandkanten: badaren halvvägs inne, gäddan som en grå kontur under ytan. Stor. Fokuserad.<br><br>Du räcker ut grenen. Badaren tar tag i den.<br><br>Mannen bredvid dig tar tag i din arm för att du inte ska halka. Det är ett praktiskt grepp. Det är också ett varmt grepp.",
+  onEnter:function(){ st.manStatus="håller i dig"; addLog("Mannen håller dig stadigt. Badaren tar grenen."); },
+  ql:"dra. nu.",
+  choices:[
+    {lb:"Dra med allt du har", tx:"Tre, två, ett.", to:"s5_save"},
+    {lb:"Be mannen dra med dig", tx:"Ni drar tillsammans.", to:"s5_save"}
+  ]
+},
+
+s4_both:{
+  ch:"akt iv — kaos i kontroll",
+  st:"· ✦ ✦ · ·",
+  tx:"Du kastar det du har mot grävlingen och springer. Den distraheras. Mannen springer med dig — han behöver ingen instrukton, han ser vad som händer och rör sig.<br><br>Sjön öppnar sig. Badaren. Gäddan. Drama.<br><br>En gren vid strandkanten — du tar den i farten och räcker den ut.<br><br>»Hjälp mig dra!« säger du till mannen.<br><br>Han tar tag. Ni drar.",
+  onEnter:function(){ st.manStatus="drar med dig"; addLog("Drar badaren med mannens hjälp!"); },
+  ql:"",
+  choices:[
+    {lb:"Dra!", tx:"Allt.", to:"s5_save"}
+  ]
+},
+
+s4_boot:{
+  ch:"akt iv — stöveloffret",
+  st:"✦ · · · ·",
+  tx:"Du tar av dig en stövel och kastar den mot grävlingen.<br><br>Den fångar den. Tittar på den. Börjar gnaga.<br><br>Det köper er trettio sekunder och en stövel.",
+  onEnter:function(){ st.boots-=50; addLog("Offrade en stövel. Grävlingen är tillfreds."); st.pikeEncounter=true; },
+  ql:"ni är fria. sjön skriker.",
+  choices:[
+    {lb:"Spring till sjön — asymmetriskt men funktionellt", tx:"En stövel är bättre än ingen. Spring.", to:"s4_toman"}
+  ]
+},
+
+// ═══════════════════════════════════════════
+// ACT 5 — THE AFTERMATH
+// ═══════════════════════════════════════════
+
+s5_save:{
+  ch:"akt v — badaren räddad",
+  st:"✦ · ✦ · ✦",
+  tx:"Badaren är inne. Gäddan drar sig tillbaka till djupet med det lugnet hos någon som vet att den alltid vinner på lång sikt.<br><br>Badaren — som heter Lennart och är sjuttioett år och uppenbarligen inte är van vid att skämmas — skakar er händer och tackar med en effektivitet som antyder att han vill att episoden ska vara klar.<br><br>»Tack. Gäddan är aggressiv i år. Det är varmare vatten.«<br><br>»Du borde inte bada där«, säger du.<br><br>»Nej«, säger Lennart. »Det förstår jag nu.« Han går.<br><br>Ni är ensamma vid sjön. Du och mannen. Vattnet är stilla igen. Gäddan är borta. Från skogen hörs ett avlägset gnisslar — grävlingen, förmodligen, som ändå vill ha sista ordet.<br><br><span class='him'>»Det är tredje gången idag att saker inte gick som planerat för mig«</span>, säger mannen.<br><br>»Vad var det första?«<br><br><span class='him'>»Kaffet. Sen grävlingen. Sen du — fast det gick faktiskt rätt bra, det.«</span><br><br>Du tittar på honom. Han tittar tillbaka. Det är en sekund som ingen av er förlänger.",
+  onEnter:function(){ st.manStatus="vid sjön med dig"; addLog("Badaren räddad. Lugnet återvänt."); },
+  ql:"vad händer vid sjön?",
+  choices:[
+    {lb:"Sätt dig ner vid vattnet", tx:"Det är faktiskt vackert nu när ingen håller på att drunkna.", to:"s6_sit"},
+    {lb:"Fråga vad han heter", tx:"Det är rimligt. Du vet det inte.", to:"s6_name"},
+    {lb:"Säg ingenting — titta bara på vattnet", tx:"Ibland är tystnad exakt rätt.", to:"s6_quiet"}
+  ]
+},
+
+s5_splash:{
+  ch:"akt v — gäddans psykologi",
+  st:"· · ✦ · ·",
+  tx:"Du slår grenen mot vattnet. Gäddan darrar till under ytan — ett ögonblick av osäkerhet. Det räcker.<br><br>Badaren tar sig de sista meterna till land på en kraft du inte visste att han hade.<br><br>Gäddan drar sig tillbaka. Badaren sitter på land och andas.<br><br>Mannen bredvid dig sänker sin del av grenen. Ni tittar på varandra — och skrattar. Inte hårt, inte länge, men äkta — det sortens skratt som bara kommer efter något som var lite för mycket.",
+  onEnter:function(){ addLog("Gäddan skrämd. Badaren på land. Ni skrattar."); st.manStatus="skrattar med dig"; },
+  ql:"",
+  choices:[{ lb:"Nästa kapitel", tx:"Andas. Se er om.", to:"s5_save" }]
+},
+
+s5_bait:{
+  ch:"akt v — offret",
+  st:"✦ · · ✦ ·",
+  tx:"Du går ut i vattnet till knäna.<br><br>Gäddan svänger sig. Tittar på dig.<br><br>Det är en lång sekund.<br><br>Sedan anfaller den — och du hoppar undan med en fart du inte visste att du hade och gäddan missar och badaren tar sig iland under förvirringen.<br><br>Du tar dig ur vattnet med blöta byxor och en historia ingen kommer tro på.<br><br>Mannen på stranden tittar på dig med ett uttryck som är ungefär lika delar »det var det dummaste jag sett« och »det var det modigaste jag sett«.",
+  onEnter:function(){ st.hp-=15; addLog("Gäddan attackerade. Du klarade dig. -15 mod. Badaren räddad."); st.manStatus="imponerad och orolig"; },
+  ql:"du är blöt. badaren är räddad. mannen tittar.",
+  choices:[
+    {lb:"Skaka av dig vattnet med värdighet", tx:"Det är möjligt. Du gör det.", to:"s6_sit"},
+    {lb:"Säg: »Det gick bättre än planerat«", tx:"Det gjorde det faktiskt.", to:"s6_name"}
+  ]
+},
+
+s5_hold:{
+  ch:"akt v — sista ögonblicket",
+  st:"· ✦ · ✦ ·",
+  tx:"Du håller kvar grävlingens blick. Den tittar på dig. Du tittar på den.<br><br>Det är ett långt ögonblick.<br><br>Sedan händer något ovanligt: grävlingen gnisslar en sista gång, vänder sig om och går. Inte snabbt. Med värdighet. Som någon som bestämt sig för att den vunnit poängen hon behövde och inte behöver mer.<br><br>Mannen är tillbaka. Han är andförflammad. Badaren är inne. Gäddan är borta.<br><br><span class='him'>»Den gav sig?«</span><br><br>»Den bestämde sig för att hon vunnit«, säger du.<br><br><span class='him'>»Hade hon?«</span><br><br>Du tittar på stövlarna. En av dem har ett litet tandmärke.<br><br>»Lite«, säger du.",
+  onEnter:function(){ st.boots-=10; addLog("Grävlingen tyckte hon vunnit. En liten seger åt henne."); },
+  ql:"",
+  choices:[{ lb:"Fortsätt till sjön", tx:"", to:"s5_save" }]
+},
+
+s5_peace:{
+  ch:"akt v — den slutgiltiga diplomatiska lösningen",
+  st:"✦ ✦ · · ·",
+  tx:"Du tar fram smörgåsen. Lägger den på marken. Backar tre steg.<br><br>Grävlingen tittar på smörgåsen. Tittar på dig. Tittar på smörgåsen.<br><br>Den tar den. Äter. Sätter sig ner.<br><br>Ni har nått fred. Det kostade en smörgås.<br><br>Mannen är tillbaka. Badaren räddad. Gäddan borta. Grävlingen nöjd.<br><br><span class='him'>»Gav du den smörgåsen?«</span><br><br>»Det var det enklaste«, säger du.<br><br><span class='him'>»Du är klok.«</span><br><br>Det är ett enkelt konstaterande. Det sitter.",
+  onEnter:function(){ addLog("Fred med grävlingen. Kostade en smörgås. Det var värt det."); st.manStatus="imponerad"; },
+  ql:"",
+  choices:[{ lb:"Till sjön", tx:"", to:"s5_save" }]
+},
+
+// ═══════════════════════════════════════════
+// ACT 6 — THE ENDING
+// ═══════════════════════════════════════════
+
+s6_sit:{
+  ch:"akt vi — eftermiddagen vid sjön",
+  st:"· ✦ · · ✦",
+  tx:"Ni sätter er. Vattnet rör sig nästan inte. Någonstans i skogen gnisslar grävlingen en sista gång och sedan är det tyst.<br><br>»Jag heter förresten«, säger mannen och presenterar sig.<br><br>Du presenterar dig.<br><br>Det är den märkligaste mötesplatsen för en presentation, och ändå den som känns mest naturlig — efter en grävling, en gädda, en äldre herre vid namn Lennart och ett gemensamt beslut att inte överlämna varandra åt djurriket.<br><br><span class='him'>»Jag brukar inte bli räddad av grävlingar«</span>, säger han.<br><br>»Det var inte grävlingen som räddade dig.«<br><br><span class='him'>»Nej«</span>, säger han. <span class='him'>»Det var du.«</span><br><br>Ingen av er säger något på ett tag. Det behövs inte. Solen rör sig över himlen. Vattnet är stilla. Grävlingen är borta.<br><br>Det är en ovanligt bra eftermiddag för att ha börjat så kaotiskt.",
+  end:true,
+  tx2:""
+},
+
+s6_name:{
+  ch:"akt vi — det självklara",
+  st:"✦ · · · ✦",
+  tx:"»Vad heter du?« frågar du.<br><br>Han berättar.<br><br>Du berättar.<br><br>Det är den märkligaste men ändå mest logiska information man kan utbyta efter att ha delat ett grävlingangrepp, en gäddo-kris och en äldre herre vid namn Lennart.<br><br><span class='him'>»Jag hade ingen plan att träffa någon idag«</span>, säger han.<br><br>»Jag hade ingen plan att rädda någon idag.«<br><br><span class='him'>»Ändå.«</span><br><br>»Ändå.«<br><br>Ni sitter en stund vid vattnet. Grävlingen hörs inte längre. Gäddan är borta. Sjön är så stilla att den ser ut som ett fotografi av sig själv.<br><br>Det är en bra dag. Det var en konstigt bra dag.",
+  end:true,
+  tx2:""
+},
+
+s6_quiet:{
+  ch:"akt vi — det som inte behöver sägas",
+  st:"· · · ✦ ·",
+  tx:"Ni säger ingenting.<br><br>Det är den sortens tystnad som inte är obekväm utan det motsatta — tystnad som uppstår när man inte behöver fylla varje sekund. När man är tillräckligt bekväm med någon för att bara vara.<br><br>Du vet inte om han tänker på grävlingen eller gäddan eller Lennart eller ingenting. Du tänker lite på alltihop och lite på ingenting och lite på att eftermiddagen blivit märkligt bra.<br><br>Sjön rör sig i en lätt vind.<br><br>Grävlingen är borta. Gäddan är borta. Lennart är hemma och berättar förmodligen historien för sin fru.<br><br><span class='him'>»Tack«</span>, säger mannen till slut. Inte för grävlingen eller gäddan specifikt — för allting. Det hör man.<br><br>»Varsågod«, säger du. Och menar det.",
+  end:true,
+  tx2:""
+}
+
+}; // end scenes
+
+window.resetGame = resetGame;
+window.go = go;
+go('start');
+
 })();
 </script>
 </body>
